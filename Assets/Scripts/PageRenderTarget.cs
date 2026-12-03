@@ -21,7 +21,6 @@ public class PageRenderTarget : MonoBehaviour
 
     RenderTexture texture;
     MaterialPropertyBlock block;
-    int framesLeft;
     bool ready;
 
     public RenderTexture Texture => texture;
@@ -60,23 +59,17 @@ public class PageRenderTarget : MonoBehaviour
         pageCamera.clearFlags = CameraClearFlags.SolidColor;
         pageCamera.backgroundColor = clearColor;
         pageCamera.cullingMask = 1 << gameObject.layer;
+        pageCamera.orthographic = true;
         pageCamera.enabled = false;
 
         Canvas canvas = GetComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceCamera;
+        canvas.renderMode = RenderMode.WorldSpace;
         canvas.worldCamera = pageCamera;
-        canvas.planeDistance = 1f;
 
-        float scale = design.x > 0f ? width / design.x : 1f;
-        if (TryGetComponent(out CanvasScaler scaler))
-        {
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
-            scaler.scaleFactor = scale;
-        }
-        else
-        {
-            canvas.scaleFactor = scale;
-        }
+        if (TryGetComponent(out CanvasScaler scaler) && design.x > 0f)
+            scaler.dynamicPixelsPerUnit = width / design.x;
+
+        FitCamera(rect);
 
         if (TryGetComponent(out GraphicRaycaster raycaster)) raycaster.enabled = false;
 
@@ -87,38 +80,42 @@ public class PageRenderTarget : MonoBehaviour
         pageSurface.SetPropertyBlock(block);
 
         ready = true;
-        Refresh();
     }
 
     Camera CreateCamera()
     {
         var go = new GameObject($"{name}_Camera");
         go.transform.SetParent(transform.parent, false);
-        go.transform.localPosition = transform.localPosition;
-        go.transform.localRotation = transform.localRotation;
-
         Camera cam = go.AddComponent<Camera>();
-        cam.orthographic = true;
-        cam.orthographicSize = 1f;
-        cam.nearClipPlane = 0.01f;
-        cam.farClipPlane = 2f;
         cam.depth = -10f;
         return cam;
     }
 
-    public void Refresh()
+    void FitCamera(RectTransform rect)
     {
-        if (!ready) return;
-        framesLeft = 3;
-        pageCamera.enabled = true;
+        Vector3 scale = rect.lossyScale;
+        float worldHeight = rect.rect.height * Mathf.Abs(scale.y);
+        float distance = Mathf.Max(0.01f, worldHeight);
+
+        Transform cam = pageCamera.transform;
+        cam.rotation = rect.rotation;
+        cam.position = rect.TransformPoint(rect.rect.center) - rect.forward * distance;
+
+        pageCamera.orthographicSize = worldHeight * 0.5f;
+        pageCamera.nearClipPlane = distance * 0.5f;
+        pageCamera.farClipPlane = distance * 1.5f;
     }
 
-    void LateUpdate()
+    public void Refresh()
     {
-        if (framesLeft <= 0) return;
+        if (ready && isActiveAndEnabled) pageCamera.enabled = true;
+    }
 
-        framesLeft--;
-        if (framesLeft == 0) pageCamera.enabled = false;
+    void OnEnable() => Refresh();
+
+    void OnDisable()
+    {
+        if (pageCamera != null) pageCamera.enabled = false;
     }
 
     void OnDestroy()
