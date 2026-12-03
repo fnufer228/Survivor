@@ -1,15 +1,15 @@
 using Photon.Pun;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 public class LocalBodyHider : MonoBehaviourPun
 {
     [SerializeField] private Transform bodyRoot;
+    [Tooltip("Head bone hidden for the local player so the camera does not see inside it")]
+    [SerializeField] private Transform headBone;
 
-    private void Start()
+    private void LateUpdate()
     {
-        if (!photonView.IsMine || bodyRoot == null) return;
-        foreach (var r in bodyRoot.GetComponentsInChildren<Renderer>(true))
-            r.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
+        if (!photonView.IsMine || headBone == null) return;
+        headBone.localScale = Vector3.one * 0.0001f;
     }
 }

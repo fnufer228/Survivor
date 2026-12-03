@@ -60,10 +60,6 @@ public class WeaponSlots : MonoBehaviour
             if (item != null && item != emptyHands)
                 item.SetActive(item == shown);
 
-        HandPose pose = shown != null ? shown.GetComponent<HandPose>() : null;
-        if (pose == null && emptyHands != null) pose = emptyHands.GetComponent<HandPose>();
-        if (pose != null) pose.Apply();
-
         SlotChanged?.Invoke(slot);
     }
 }

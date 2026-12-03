@@ -21,23 +21,27 @@ public class PlayerMovement : MonoBehaviour
     public float mouseSensitivity = 2f;
     public float minPitch = -80f;
     public float maxPitch = 80f;
-
+    
+    Animator _animator;
     CharacterController _controller;
     PhotonView _photonView;
 
     float _pitch;
     float _verticalVelocity;
+    Vector3 lastPosition;
 
     public bool IsGrounded => _controller.isGrounded;
 
     void Awake()
     {
+        _animator = GetComponentInChildren<Animator>();
         _controller = GetComponent<CharacterController>();
         _photonView = GetComponent<PhotonView>();
     }
 
     void Start()
     {
+        lastPosition = transform.position;
         bool isMine = _photonView.IsMine;
 
         if (playerCamera != null)
@@ -56,11 +60,13 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
+        MoveAnimation();
         if (!_photonView.IsMine) return;
 
         bool frozen = RecipeBookUI.IsOpen;
         if (!frozen) Look();
         Move(frozen);
+        
     }
 
     void Look()
@@ -77,8 +83,10 @@ public class PlayerMovement : MonoBehaviour
 
     void Move(bool frozen)
     {
+        
         float x = frozen ? 0f : Input.GetAxisRaw("Horizontal");
         float z = frozen ? 0f : Input.GetAxisRaw("Vertical");
+        
 
         Vector3 move = (transform.right * x + transform.forward * z).normalized * moveSpeed;
 
@@ -96,5 +104,22 @@ public class PlayerMovement : MonoBehaviour
 
         move.y = _verticalVelocity;
         _controller.Move(move * Time.deltaTime);
+    }
+
+    void MoveAnimation()
+    {
+        
+        Vector3 delta = transform.position - lastPosition;
+        delta.y = 0f;
+        float speed = delta.magnitude / Time.deltaTime;
+        if (speed > 0f)
+        {
+            _animator.SetBool("IsRunning", true);
+        }
+        else
+        {
+            _animator.SetBool("IsRunning", false);
+        }
+        lastPosition = transform.position;
     }
 }

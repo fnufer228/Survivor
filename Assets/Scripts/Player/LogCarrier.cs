@@ -7,10 +7,8 @@ public class LogCarrier : MonoBehaviourPun, IHandCarrier, IPunObservable
     [SerializeField] private PickupItemType logItem;
     [SerializeField] private BuildResource logResource;
     [SerializeField] private WeaponSlots slots;
-    [Tooltip("Hand pose while carrying logs on the shoulder")]
-    [SerializeField] private HandPose carryPose;
-    [Tooltip("Log models in the hands, one per carried log")]
-    [SerializeField] private GameObject[] logVisuals;
+    [Tooltip("Logs on the body's shoulder, one per carried log")]
+    [SerializeField] private GameObject[] bodyLogVisuals;
     [SerializeField] [Range(1, 4)] private int maxLogs = 2;
     [SerializeField] private float reach = 3f;
     [SerializeField] private LayerMask pickupMask = ~0;
@@ -88,7 +86,7 @@ public class LogCarrier : MonoBehaviourPun, IHandCarrier, IPunObservable
 
     private void OnPicked(PickupItemType type, int amount)
     {
-        if (logItem == null || type != logItem) return;
+        if (!photonView.IsMine || logItem == null || type != logItem) return;
         pending = Mathf.Max(0, pending - amount);
         SetCarried(carried + amount);
     }
@@ -117,19 +115,11 @@ public class LogCarrier : MonoBehaviourPun, IHandCarrier, IPunObservable
 
     private void Refresh()
     {
-        if (logVisuals != null)
-            for (int i = 0; i < logVisuals.Length; i++)
-                if (logVisuals[i] != null) logVisuals[i].SetActive(i < carried);
+        if (bodyLogVisuals != null)
+            for (int i = 0; i < bodyLogVisuals.Length; i++)
+                if (bodyLogVisuals[i] != null) bodyLogVisuals[i].SetActive(i < carried);
 
-        if (carried > 0)
-        {
-            if (slots != null && slots.CurrentSlot != 0) slots.Select(0);
-            if (carryPose != null) carryPose.Apply();
-        }
-        else if (slots != null)
-        {
-            slots.Select(slots.CurrentSlot);
-        }
+        if (carried > 0 && slots != null && slots.CurrentSlot != 0) slots.Select(0);
     }
 
     private void LateUpdate()
