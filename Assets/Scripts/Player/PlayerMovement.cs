@@ -22,7 +22,8 @@ public class PlayerMovement : MonoBehaviour
     public float minPitch = -80f;
     public float maxPitch = 80f;
     
-    Animator _animator;
+    public Animator _animator;
+    
     CharacterController _controller;
     PhotonView _photonView;
 
@@ -34,7 +35,6 @@ public class PlayerMovement : MonoBehaviour
 
     void Awake()
     {
-        _animator = GetComponentInChildren<Animator>();
         _controller = GetComponent<CharacterController>();
         _photonView = GetComponent<PhotonView>();
     }
