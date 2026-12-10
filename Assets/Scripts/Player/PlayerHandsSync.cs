@@ -15,21 +15,13 @@ public class PlayerHandsSync : MonoBehaviourPun, IPunObservable
 
     private void Start()
     {
-        if (photonView.IsMine) return;
-
-        if (handsRoot != null)
+        if (!photonView.IsMine)
+        {
+            handsRoot.SetActive(false);
+        }
+        else
         {
             handsRoot.SetActive(true);
-            int layer = LayerMask.NameToLayer(remoteLayer);
-            if (layer >= 0)
-                foreach (Transform t in handsRoot.GetComponentsInChildren<Transform>(true))
-                    t.gameObject.layer = layer;
-        }
-
-        if (slots != null)
-        {
-            slots.InputEnabled = false;
-            slots.Select(targetSlot);
         }
     }
 

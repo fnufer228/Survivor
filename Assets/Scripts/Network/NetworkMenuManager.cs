@@ -49,6 +49,7 @@ public class NetworkMenuManager : MonoBehaviourPunCallbacks
 
     private void Start()
     {
+        CursorController.Show(this);
         HideEnterPasswordPanel();
         ShowPanel();
         SetStatus(string.Empty);
@@ -59,6 +60,11 @@ public class NetworkMenuManager : MonoBehaviourPunCallbacks
         
         // Дані для підключення беруться з PhotonServerSettings
         PhotonNetwork.ConnectUsingSettings();
+    }
+
+    private void OnDestroy()
+    {
+        CursorController.Hide(this);
     }
 
     public void ShowEnterPasswordPanel()
