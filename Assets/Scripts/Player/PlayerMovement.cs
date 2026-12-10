@@ -1,5 +1,6 @@
 using Photon.Pun;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 [RequireComponent(typeof(CharacterController))]
 [RequireComponent(typeof(PhotonView))]
@@ -22,7 +23,8 @@ public class PlayerMovement : MonoBehaviour
     public float minPitch = -80f;
     public float maxPitch = 80f;
     
-    public Animator _animator;
+    public Animator _animatorBody;
+    public Animator _animatorHands;
     
     CharacterController _controller;
     PhotonView _photonView;
@@ -114,11 +116,13 @@ public class PlayerMovement : MonoBehaviour
         float speed = delta.magnitude / Time.deltaTime;
         if (speed > 0f)
         {
-            _animator.SetBool("IsRunning", true);
+            _animatorBody.SetBool("IsRunning", true);
+            _animatorHands.SetBool("IsRunning", true);
         }
         else
         {
-            _animator.SetBool("IsRunning", false);
+            _animatorBody.SetBool("IsRunning", false);
+            _animatorHands.SetBool("IsRunning", false);
         }
         lastPosition = transform.position;
     }
