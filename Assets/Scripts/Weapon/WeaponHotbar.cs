@@ -18,7 +18,7 @@ public class WeaponHotbar : MonoBehaviourPunCallbacks
         [Tooltip("Model the owner sees (hands under the weapon camera)")]
         public GameObject firstPerson;
 
-        [Tooltip("Model other players see. Optional")]
+        [Tooltip("Model other players see. Optional. Never the player itself")]
         public GameObject thirdPerson;
     }
 
@@ -27,6 +27,12 @@ public class WeaponHotbar : MonoBehaviourPunCallbacks
 
     [Tooltip("Every weapon the player can hold, with its models. Same order on all clients")]
     [SerializeField] WeaponVisual[] weapons;
+
+    [Tooltip("Put into the slots on spawn. Weapons with an inventory item stay only while the item is in the inventory")]
+    [SerializeField] WeaponData[] startingWeapons;
+
+    [Tooltip("Weapons found in the inventory are put into free slots automatically")]
+    [SerializeField] bool autoAssignFromInventory = true;
 
     [SerializeField] KeyCode[] slotKeys = { KeyCode.Alpha1, KeyCode.Alpha2, KeyCode.Alpha3 };
     [SerializeField] float inventoryCheckInterval = 0.25f;
@@ -38,8 +44,10 @@ public class WeaponHotbar : MonoBehaviourPunCallbacks
     WeaponData equipped;
     Animator equippedAnimator;
     float nextInventoryCheck;
+    bool handsBusy;
 
     public int Selected => selected;
+    public bool HandsBusy => handsBusy;
     public WeaponData Current => equipped != null ? equipped : unarmed;
     public WeaponData GetSlot(int index) => index >= 0 && index < SlotCount ? slots[index] : null;
 
@@ -48,7 +56,13 @@ public class WeaponHotbar : MonoBehaviourPunCallbacks
         if (photonView.IsMine)
         {
             Local = this;
+
+            if (startingWeapons != null)
+                foreach (WeaponData weapon in startingWeapons)
+                    PutInFreeSlot(weapon);
+
             Equip(unarmed);
+            Changed?.Invoke();
         }
         else
         {
@@ -88,6 +102,30 @@ public class WeaponHotbar : MonoBehaviourPunCallbacks
             if (weapon == null || weapon.item == null) continue;
             if (!InventoryManager.Instance.HasItem(weapon.item)) ClearSlot(i);
         }
+
+        if (!autoAssignFromInventory || weapons == null) return;
+
+        bool added = false;
+        foreach (WeaponVisual visual in weapons)
+        {
+            if (visual == null || visual.weapon == null || visual.weapon.item == null) continue;
+            if (System.Array.IndexOf(slots, visual.weapon) >= 0) continue;
+            if (!InventoryManager.Instance.HasItem(visual.weapon.item)) continue;
+            added |= PutInFreeSlot(visual.weapon);
+        }
+
+        if (added) Changed?.Invoke();
+    }
+
+    bool PutInFreeSlot(WeaponData weapon)
+    {
+        if (weapon == null || weapon == unarmed || System.Array.IndexOf(slots, weapon) >= 0) return false;
+
+        int index = System.Array.IndexOf(slots, null);
+        if (index < 0) return false;
+
+        slots[index] = weapon;
+        return true;
     }
 
     public bool IsWeapon(ResourceType item) => FindWeapon(item) != null;
@@ -95,7 +133,7 @@ public class WeaponHotbar : MonoBehaviourPunCallbacks
     public bool EquipFromInventory(ResourceType item)
     {
         WeaponData weapon = FindWeapon(item);
-        if (weapon == null) return false;
+        if (weapon == null || handsBusy) return false;
 
         int index = System.Array.IndexOf(slots, weapon);
         if (index < 0)
@@ -123,7 +161,7 @@ public class WeaponHotbar : MonoBehaviourPunCallbacks
 
         slots[index] = weapon;
 
-        if (selected == index || selected == existing)
+        if (!handsBusy && (selected == index || selected == existing))
         {
             selected = index;
             Equip(weapon);
@@ -149,7 +187,7 @@ public class WeaponHotbar : MonoBehaviourPunCallbacks
 
     public void Select(int index)
     {
-        if (index < 0 || index >= SlotCount) return;
+        if (index < 0 || index >= SlotCount || handsBusy) return;
 
         if (index == selected)
         {
@@ -161,6 +199,20 @@ public class WeaponHotbar : MonoBehaviourPunCallbacks
             if (slots[index] == null) return;
             selected = index;
             Equip(slots[index]);
+        }
+
+        Changed?.Invoke();
+    }
+
+    public void SetHandsBusy(bool busy)
+    {
+        if (!photonView.IsMine || handsBusy == busy) return;
+
+        handsBusy = busy;
+        if (busy && selected >= 0)
+        {
+            selected = -1;
+            Equip(unarmed);
         }
 
         Changed?.Invoke();
@@ -211,23 +263,40 @@ public class WeaponHotbar : MonoBehaviourPunCallbacks
     void ShowModel(WeaponData weapon, bool firstPerson)
     {
         equippedAnimator = null;
+        if (weapons == null) return;
 
         foreach (WeaponVisual visual in weapons)
         {
             if (visual == null) continue;
 
             bool on = visual.weapon == weapon;
-            if (visual.firstPerson != null) visual.firstPerson.SetActive(on && firstPerson);
-            if (visual.thirdPerson != null) visual.thirdPerson.SetActive(on && !firstPerson);
+            SetModelActive(visual.firstPerson, on && firstPerson);
+            SetModelActive(visual.thirdPerson, on && !firstPerson);
 
             if (!on) continue;
             GameObject model = firstPerson ? visual.firstPerson : visual.thirdPerson;
-            if (model != null) equippedAnimator = model.GetComponentInChildren<Animator>(true);
+            if (model != null && !IsOwnRoot(model)) equippedAnimator = model.GetComponentInChildren<Animator>(true);
         }
     }
 
+    void SetModelActive(GameObject model, bool active)
+    {
+        if (model == null) return;
+
+        if (IsOwnRoot(model))
+        {
+            Debug.LogError($"WeaponHotbar: weapon model '{model.name}' is the player or its parent. Assign the weapon model itself", this);
+            return;
+        }
+
+        if (model.activeSelf != active) model.SetActive(active);
+    }
+
+    bool IsOwnRoot(GameObject model) => transform.IsChildOf(model.transform);
+
     int IndexOf(WeaponData weapon)
     {
+        if (weapons == null) return -1;
         for (int i = 0; i < weapons.Length; i++)
             if (weapons[i] != null && weapons[i].weapon == weapon) return i;
         return -1;
@@ -235,7 +304,7 @@ public class WeaponHotbar : MonoBehaviourPunCallbacks
 
     WeaponData FindWeapon(ResourceType item)
     {
-        if (item == null) return null;
+        if (item == null || weapons == null) return null;
 
         foreach (WeaponVisual visual in weapons)
             if (visual != null && visual.weapon != null && visual.weapon.item == item)

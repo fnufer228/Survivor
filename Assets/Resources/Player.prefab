@@ -6340,7 +6340,6 @@ GameObject:
   - component: {fileID: 6267286466830615759}
   - component: {fileID: 1190342657272954029}
   - component: {fileID: 1702595832041750756}
-  - component: {fileID: 8086646341181548465}
   m_Layer: 11
   m_Name: WeaponCamera
   m_TagString: Untagged
@@ -6461,23 +6460,6 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
---- !u!114 &8086646341181548465
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6604624643068553234}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5d06718ebd71ef24593a7e7efa4ae7f2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WeaponSlots
-  emptyHands: {fileID: 0}
-  slotCount: 2
-  slots:
-  - {fileID: 4149841353420830953}
-  - {fileID: 7323409404681207813}
 --- !u!1 &6611807977859686854
 GameObject:
   m_ObjectHideFlags: 0
@@ -7958,7 +7940,7 @@ MonoBehaviour:
   hitMask:
     serializedVersion: 2
     m_Bits: 1600
-  hotbar: {fileID: 0}
+  hotbar: {fileID: 2622265954311864810}
 --- !u!114 &9065668063177222465
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8044,7 +8026,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHandsSync
   cameraPivot: {fileID: 2360884867487096142}
   handsRoot: {fileID: 6604624643068553234}
-  slots: {fileID: 8086646341181548465}
   remoteLayer: Default
   pitchSmoothing: 15
 --- !u!114 &4139986924433972156
@@ -8062,7 +8043,7 @@ MonoBehaviour:
   playerCamera: {fileID: 2835770670312785107}
   logItem: {fileID: 11400000, guid: 02f37a5d0f0131c4c8ad699e06726898, type: 2}
   logResource: {fileID: 11400000, guid: d7a1ac49d35e2984882b02b6037f1d68, type: 2}
-  slots: {fileID: 8086646341181548465}
+  hotbar: {fileID: 2622265954311864810}
   bodyLogVisuals:
   - {fileID: 3502984595211132244}
   - {fileID: 1767827319058248216}
@@ -8093,7 +8074,16 @@ MonoBehaviour:
   weapons:
   - weapon: {fileID: 11400000, guid: 4bc18366037af204f98aab83df4155c8, type: 2}
     firstPerson: {fileID: 9026273113725475022}
-    thirdPerson: {fileID: 1507388108338878513}
+    thirdPerson: {fileID: 0}
+  - weapon: {fileID: 11400000, guid: b5e1cad259cb7ad49b0f03a6c5f6709a, type: 2}
+    firstPerson: {fileID: 7323409404681207813}
+    thirdPerson: {fileID: 0}
+  - weapon: {fileID: 11400000, guid: ebe484c6cc7cd1541b1f12e0363d1de2, type: 2}
+    firstPerson: {fileID: 4149841353420830953}
+    thirdPerson: {fileID: 0}
+  startingWeapons:
+  - {fileID: 11400000, guid: ebe484c6cc7cd1541b1f12e0363d1de2, type: 2}
+  autoAssignFromInventory: 1
   slotKeys: 310000003200000033000000
   inventoryCheckInterval: 0.25
 --- !u!1 &8294914887586957923

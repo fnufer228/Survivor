@@ -1,9 +1,16 @@
+using Photon.Pun;
 using UnityEngine;
 
 public class HotbarUI : MonoBehaviour
 {
     [Tooltip("Slot 1, 2, 3 in order")]
     [SerializeField] HotbarSlotUI[] slots;
+
+    void Start()
+    {
+        PhotonView view = GetComponentInParent<PhotonView>();
+        if (view != null && !view.IsMine) gameObject.SetActive(false);
+    }
 
     void Update()
     {

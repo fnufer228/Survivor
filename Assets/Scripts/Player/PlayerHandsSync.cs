@@ -5,24 +5,15 @@ public class PlayerHandsSync : MonoBehaviourPun, IPunObservable
 {
     [SerializeField] private Transform cameraPivot;
     [SerializeField] private GameObject handsRoot;
-    [SerializeField] private WeaponSlots slots;
     [Tooltip("Layer the hands are drawn on for other players, so their main camera sees them")]
     [SerializeField] private string remoteLayer = "Default";
     [SerializeField] private float pitchSmoothing = 15f;
 
     private float targetPitch;
-    private int targetSlot;
 
     private void Start()
     {
-        if (!photonView.IsMine)
-        {
-            handsRoot.SetActive(false);
-        }
-        else
-        {
-            handsRoot.SetActive(true);
-        }
+        if (handsRoot != null) handsRoot.SetActive(photonView.IsMine);
     }
 
     private void Update()
@@ -39,15 +30,9 @@ public class PlayerHandsSync : MonoBehaviourPun, IPunObservable
         if (stream.IsWriting)
         {
             stream.SendNext(cameraPivot != null ? Mathf.DeltaAngle(0f, cameraPivot.localEulerAngles.x) : 0f);
-            stream.SendNext((byte)(slots != null ? slots.CurrentSlot : 0));
             return;
         }
 
         targetPitch = (float)stream.ReceiveNext();
-        int slot = (byte)stream.ReceiveNext();
-        if (slot == targetSlot) return;
-
-        targetSlot = slot;
-        if (slots != null) slots.Select(slot);
     }
 }
