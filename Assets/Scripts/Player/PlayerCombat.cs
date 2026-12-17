@@ -25,20 +25,13 @@ public class PlayerCombat : MonoBehaviourPun
     {
         if (!photonView.IsMine || cam == null || Time.time < nextAttack || !Input.GetMouseButtonDown(0)) return;
         if (BuildPlacer.BlocksMouse || CursorController.IsVisible) return;
-
-        WeaponData weapon = hotbar != null ? hotbar.Current : null;
-        float delay = weapon != null ? weapon.hitDelay : 0f;
-        nextAttack = Time.time + (weapon != null ? weapon.cooldown : cooldown);
-
         if (hotbar != null) hotbar.PlayAttack();
-
-        if (delay > 0f) StartCoroutine(HitAfter(weapon, delay));
-        else DoHit(weapon);
     }
 
-    IEnumerator HitAfter(WeaponData weapon, float delay)
+    public void Attack()
     {
-        yield return new WaitForSeconds(delay);
+        WeaponData weapon = hotbar != null ? hotbar.Current : null;
+        
         DoHit(weapon);
     }
 

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   item: {fileID: 0}
   displayName: Hand
-  icon: {fileID: 0}
+  icon: {fileID: 600872544229828174, guid: 629644f0fe9eb6a4ba2a98b3ddc2df9f, type: 3}
   damage: 10
   resourceDamage: 1
   reach: 2.5

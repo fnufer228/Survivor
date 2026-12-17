@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   item: {fileID: 0}
   displayName: Spear
-  icon: {fileID: 0}
+  icon: {fileID: -2441155575844577465, guid: af0d7ccec43c03b43b5eb4cdba02d835, type: 3}
   damage: 25
   resourceDamage: 1
   reach: 3.2
   cooldown: 0.9
   hitDelay: 0.25
-  attackTrigger: Attack
+  attackTrigger: Attack_Spear

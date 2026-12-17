@@ -45,6 +45,8 @@ public class WeaponHotbar : MonoBehaviourPunCallbacks
     Animator equippedAnimator;
     float nextInventoryCheck;
     bool handsBusy;
+    bool punchRight;
+    float nextPunchTime;
 
     public int Selected => selected;
     public bool HandsBusy => handsBusy;
@@ -229,18 +231,31 @@ public class WeaponHotbar : MonoBehaviourPunCallbacks
 
     public void PlayAttack()
     {
-        TriggerAttack();
-        if (PhotonNetwork.InRoom) photonView.RPC(nameof(RPC_PlayAttack), RpcTarget.Others);
+        WeaponData weapon = Current;
+        if (weapon == null || equippedAnimator == null || !equippedAnimator.isActiveAndEnabled) return;
+
+        bool right = false;
+        if (weapon == unarmed)
+        {
+            if (handsBusy || Time.time < nextPunchTime) return;
+
+            nextPunchTime = Time.time + weapon.cooldown;
+            right = punchRight;
+            punchRight = !punchRight;
+        }
+
+        TriggerAttack(right);
+        if (PhotonNetwork.InRoom) photonView.RPC(nameof(RPC_PlayAttack), RpcTarget.Others, right);
     }
 
     [PunRPC]
-    void RPC_PlayAttack() => TriggerAttack();
+    void RPC_PlayAttack(bool right) => TriggerAttack(right);
 
-    void TriggerAttack()
+    void TriggerAttack(bool right)
     {
         WeaponData weapon = Current;
-        if (equippedAnimator != null && weapon != null && !string.IsNullOrEmpty(weapon.attackTrigger))
-            equippedAnimator.SetTrigger(weapon.attackTrigger);
+        if (equippedAnimator == null || weapon == null || string.IsNullOrEmpty(weapon.attackTrigger)) return;
+        equippedAnimator.SetTrigger(weapon == unarmed && right ? "Attack_Right" : weapon.attackTrigger);
     }
 
     public override void OnPlayerPropertiesUpdate(Player target, Hashtable changed)
@@ -277,6 +292,10 @@ public class WeaponHotbar : MonoBehaviourPunCallbacks
             GameObject model = firstPerson ? visual.firstPerson : visual.thirdPerson;
             if (model != null && !IsOwnRoot(model)) equippedAnimator = model.GetComponentInChildren<Animator>(true);
         }
+
+        // Remote players use the body rig. Only the local hand model has the damage event receiver.
+        if (!firstPerson && weapon == unarmed && equippedAnimator == null && TryGetComponent(out PlayerMovement movement))
+            equippedAnimator = movement._animatorBody;
     }
 
     void SetModelActive(GameObject model, bool active)
