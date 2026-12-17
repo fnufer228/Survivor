@@ -8673,6 +8673,7 @@ GameObject:
   - component: {fileID: 4422867700387738257}
   - component: {fileID: 4139986924433972156}
   - component: {fileID: 2622265954311864810}
+  - component: {fileID: 4521608746994627461}
   m_Layer: 3
   m_Name: Player
   m_TagString: Untagged
@@ -8781,6 +8782,7 @@ MonoBehaviour:
   - {fileID: 8090896435933737817}
   - {fileID: 4422867700387738257}
   - {fileID: 4139986924433972156}
+  - {fileID: 4521608746994627461}
   sceneViewId: 0
   InstantiationId: 0
   isRuntimeInstantiated: 0
@@ -8940,10 +8942,10 @@ MonoBehaviour:
     thirdPerson: {fileID: 0}
   - weapon: {fileID: 11400000, guid: b5e1cad259cb7ad49b0f03a6c5f6709a, type: 2}
     firstPerson: {fileID: 8188225173080285842}
-    thirdPerson: {fileID: 0}
+    thirdPerson: {fileID: 3381093712805199129}
   - weapon: {fileID: 11400000, guid: ebe484c6cc7cd1541b1f12e0363d1de2, type: 2}
     firstPerson: {fileID: 9109035728926576673}
-    thirdPerson: {fileID: 0}
+    thirdPerson: {fileID: 7942892898718611405}
   startingWeapons:
   - {fileID: 11400000, guid: 4bc18366037af204f98aab83df4155c8, type: 2}
   - {fileID: 11400000, guid: b5e1cad259cb7ad49b0f03a6c5f6709a, type: 2}
@@ -8951,6 +8953,25 @@ MonoBehaviour:
   autoAssignFromInventory: 1
   slotKeys: 310000003200000033000000
   inventoryCheckInterval: 0.25
+--- !u!114 &4521608746994627461
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8274536515312902030}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc71c149904ea014dbe45b4090fdf63a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerBodyAnimator
+  body: {fileID: 2309146475789574295}
+  cameraPivot: {fileID: 2360884867487096142}
+  movement: {fileID: 9065668063177222465}
+  runThreshold: 0.5
+  airTimeForJump: 0.15
+  maxLookPitch: 80
+  speedSmoothing: 10
 --- !u!1 &8294914887586957923
 GameObject:
   m_ObjectHideFlags: 0
@@ -10065,6 +10086,10 @@ PrefabInstance:
     - target: {fileID: 6820567591926865307, guid: 42c444e85ae692749bc5289021a752e8, type: 3}
       propertyPath: m_Name
       value: Axe
+      objectReference: {fileID: 0}
+    - target: {fileID: 6820567591926865307, guid: 42c444e85ae692749bc5289021a752e8, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

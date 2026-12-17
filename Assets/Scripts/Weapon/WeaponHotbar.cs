@@ -293,9 +293,8 @@ public class WeaponHotbar : MonoBehaviourPunCallbacks
             if (model != null && !IsOwnRoot(model)) equippedAnimator = model.GetComponentInChildren<Animator>(true);
         }
 
-        // Remote players use the body rig. Only the local hand model has the damage event receiver.
-        if (!firstPerson && weapon == unarmed && equippedAnimator == null && TryGetComponent(out PlayerMovement movement))
-            equippedAnimator = movement._animatorBody;
+        if (!firstPerson && TryGetComponent(out PlayerBodyAnimator bodyAnimator) && bodyAnimator.Body != null)
+            equippedAnimator = bodyAnimator.Body;
     }
 
     void SetModelActive(GameObject model, bool active)

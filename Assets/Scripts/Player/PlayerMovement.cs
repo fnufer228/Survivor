@@ -110,20 +110,11 @@ public class PlayerMovement : MonoBehaviour
 
     void MoveAnimation()
     {
-        
         Vector3 delta = transform.position - lastPosition;
         delta.y = 0f;
-        float speed = delta.magnitude / Time.deltaTime;
-        if (speed > 0f)
-        {
-            _animatorBody.SetBool("IsRunning", true);
-            _animatorHands.SetBool("IsRunning", true);
-        }
-        else
-        {
-            _animatorBody.SetBool("IsRunning", false);
-            _animatorHands.SetBool("IsRunning", false);
-        }
         lastPosition = transform.position;
+
+        if (_animatorHands == null || !_animatorHands.isActiveAndEnabled) return;
+        _animatorHands.SetBool("IsRunning", delta.sqrMagnitude > 0.000001f);
     }
 }
