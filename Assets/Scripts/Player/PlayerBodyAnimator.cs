@@ -6,7 +6,6 @@ public class PlayerBodyAnimator : MonoBehaviourPun, IPunObservable
 {
     static readonly int RunningId = Animator.StringToHash("IsRunning");
     static readonly int JumpId = Animator.StringToHash("Jump");
-    static readonly int PitchId = Animator.StringToHash("LookPitch");
 
     [Tooltip("Animator of the full body model that other players see")]
     [SerializeField] Animator body;
@@ -22,8 +21,12 @@ public class PlayerBodyAnimator : MonoBehaviourPun, IPunObservable
     [Tooltip("Time in the air before the jump animation plays, so small steps and slopes are ignored")]
     [SerializeField] float airTimeForJump = 0.15f;
 
-    [Tooltip("Camera pitch that maps to LookPitch = 1 or -1")]
-    [SerializeField] float maxLookPitch = 80f;
+    [Header("Look up and down")]
+    [Tooltip("Camera pitch is clamped to this angle before bending the body")]
+    [SerializeField] float maxLookPitch = 70f;
+
+    [Tooltip("Share of the pitch each bone takes. Spine, Chest, Neck, Head. The sum should be about 1")]
+    [SerializeField] float[] pitchWeights = { 0.2f, 0.3f, 0.2f, 0.3f };
 
     [SerializeField] float speedSmoothing = 10f;
 
@@ -33,11 +36,21 @@ public class PlayerBodyAnimator : MonoBehaviourPun, IPunObservable
     float speed;
     float airTime;
     bool airborne;
+    Transform[] pitchBones;
 
     void Awake()
     {
         if (movement == null) movement = GetComponent<PlayerMovement>();
-        if (body != null) body.fireEvents = false;
+        if (body == null) return;
+
+        body.fireEvents = false;
+        pitchBones = new[]
+        {
+            body.GetBoneTransform(HumanBodyBones.Spine),
+            body.GetBoneTransform(HumanBodyBones.Chest),
+            body.GetBoneTransform(HumanBodyBones.Neck),
+            body.GetBoneTransform(HumanBodyBones.Head)
+        };
     }
 
     void Start()
@@ -64,11 +77,19 @@ public class PlayerBodyAnimator : MonoBehaviourPun, IPunObservable
 
         body.SetBool(RunningId, speed > runThreshold && !airborne);
         body.SetBool(JumpId, airborne);
+    }
 
-        if (cameraPivot != null)
+    void LateUpdate()
+    {
+        if (body == null || cameraPivot == null || pitchBones == null) return;
+
+        float pitch = Mathf.Clamp(Mathf.DeltaAngle(0f, cameraPivot.localEulerAngles.x), -maxLookPitch, maxLookPitch);
+        Vector3 axis = transform.right;
+
+        for (int i = 0; i < pitchBones.Length && i < pitchWeights.Length; i++)
         {
-            float pitch = Mathf.DeltaAngle(0f, cameraPivot.localEulerAngles.x);
-            body.SetFloat(PitchId, Mathf.Clamp(pitch / maxLookPitch, -1f, 1f));
+            Transform bone = pitchBones[i];
+            if (bone != null) bone.rotation = Quaternion.AngleAxis(pitch * pitchWeights[i], axis) * bone.rotation;
         }
     }
 

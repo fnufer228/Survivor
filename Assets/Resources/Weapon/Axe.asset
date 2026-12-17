@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Axe
   icon: {fileID: -6499398393912579789, guid: b2463c9789e6a424fb32cb862f8e30fb, type: 3}
   damage: 15
-  resourceDamage: 2
+  resourceDamage: 17
   reach: 2.5
   cooldown: 0.8
   hitDelay: 0.3

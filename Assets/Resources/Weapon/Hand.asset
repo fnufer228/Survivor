@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Hand
   icon: {fileID: 600872544229828174, guid: 629644f0fe9eb6a4ba2a98b3ddc2df9f, type: 3}
   damage: 10
-  resourceDamage: 1
+  resourceDamage: 5
   reach: 2.5
   cooldown: 0.6
   hitDelay: 0.25
