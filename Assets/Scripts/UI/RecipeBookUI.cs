@@ -35,6 +35,7 @@ public class RecipeBookUI : MonoBehaviour
     PhotonView ownerView;
 
     bool IsLocal => ownerView == null || ownerView.IsMine;
+    bool owner = true;
 
     int SpreadCount => Mathf.Max(1, Mathf.CeilToInt(recipes.Length / (float)pages.Length));
 
@@ -55,9 +56,26 @@ public class RecipeBookUI : MonoBehaviour
         if (IsLocal) IsOpen = false;
     }
 
+    void Start()
+    {
+        PhotonView view = GetComponentInParent<PhotonView>();
+        owner = view == null || view.IsMine;
+
+        if (!owner)
+        {
+            enabled = false;
+            return;
+        }
+
+        IsOpen = false;
+    }
+
     void OnDestroy()
     {
         if (IsLocal) IsOpen = false;
+        if (!owner) return;
+
+        IsOpen = false;
         CursorController.Hide(this);
     }
 
