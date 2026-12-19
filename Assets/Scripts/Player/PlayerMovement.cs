@@ -15,6 +15,8 @@ public class PlayerMovement : MonoBehaviour
 
     [Header("Movement")]
     public float moveSpeed = 6f;
+    public float sprintSpeed = 10f;
+    public KeyCode sprintKey = KeyCode.LeftShift;
     public float jumpForce = 6f;
     public float gravity   = -20f;
 
@@ -34,6 +36,7 @@ public class PlayerMovement : MonoBehaviour
     Vector3 lastPosition;
 
     public bool IsGrounded => _controller.isGrounded;
+    public bool IsSprinting { get; private set; }
 
     void Awake()
     {
@@ -88,9 +91,11 @@ public class PlayerMovement : MonoBehaviour
         
         float x = frozen ? 0f : Input.GetAxisRaw("Horizontal");
         float z = frozen ? 0f : Input.GetAxisRaw("Vertical");
-        
 
-        Vector3 move = (transform.right * x + transform.forward * z).normalized * moveSpeed;
+        IsSprinting = !frozen && z > 0f && Input.GetKey(sprintKey);
+        float speed = IsSprinting ? sprintSpeed : moveSpeed;
+
+        Vector3 move = (transform.right * x + transform.forward * z).normalized * speed;
 
         if (_controller.isGrounded)
         {
