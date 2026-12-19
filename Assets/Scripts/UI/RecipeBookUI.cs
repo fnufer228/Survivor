@@ -1,3 +1,4 @@
+using Photon.Pun;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -26,6 +27,7 @@ public class RecipeBookUI : MonoBehaviour
     [SerializeField] Button nextButton;
 
     int spread;
+    bool owner = true;
 
     int SpreadCount => Mathf.Max(1, Mathf.CeilToInt(recipes.Length / (float)pages.Length));
 
@@ -41,11 +43,26 @@ public class RecipeBookUI : MonoBehaviour
             Debug.LogError("RecipeBookUI: Root must be a child object, otherwise the book can not be opened again", this);
 
         root.SetActive(false);
+    }
+
+    void Start()
+    {
+        PhotonView view = GetComponentInParent<PhotonView>();
+        owner = view == null || view.IsMine;
+
+        if (!owner)
+        {
+            enabled = false;
+            return;
+        }
+
         IsOpen = false;
     }
 
     void OnDestroy()
     {
+        if (!owner) return;
+
         IsOpen = false;
         CursorController.Hide(this);
     }
@@ -67,6 +84,8 @@ public class RecipeBookUI : MonoBehaviour
 
     public void SetOpen(bool open)
     {
+        if (!owner) return;
+
         if (open && (recipes == null || recipes.Length == 0 || pages == null || pages.Length == 0))
         {
             Debug.LogWarning("RecipeBookUI: assign Recipes and Pages", this);

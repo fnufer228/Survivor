@@ -6,7 +6,7 @@ public class LogCarrier : MonoBehaviourPun, IHandCarrier, IPunObservable
     [SerializeField] private Camera playerCamera;
     [SerializeField] private PickupItemType logItem;
     [SerializeField] private BuildResource logResource;
-    [SerializeField] private WeaponSlots slots;
+    [SerializeField] private WeaponHotbar hotbar;
     [Tooltip("Logs on the body's shoulder, one per carried log")]
     [SerializeField] private GameObject[] bodyLogVisuals;
     [SerializeField] [Range(1, 4)] private int maxLogs = 2;
@@ -38,6 +38,7 @@ public class LogCarrier : MonoBehaviourPun, IHandCarrier, IPunObservable
 
     private void Start()
     {
+        if (hotbar == null) hotbar = GetComponent<WeaponHotbar>();
         Refresh();
     }
 
@@ -119,12 +120,7 @@ public class LogCarrier : MonoBehaviourPun, IHandCarrier, IPunObservable
             for (int i = 0; i < bodyLogVisuals.Length; i++)
                 if (bodyLogVisuals[i] != null) bodyLogVisuals[i].SetActive(i < carried);
 
-        if (carried > 0 && slots != null && slots.CurrentSlot != 0) slots.Select(0);
-    }
-
-    private void LateUpdate()
-    {
-        if (carried > 0 && slots != null && slots.CurrentSlot != 0) Refresh();
+        if (hotbar != null) hotbar.SetHandsBusy(carried > 0);
     }
 
     public bool IsCarrying(BuildResource resource)
