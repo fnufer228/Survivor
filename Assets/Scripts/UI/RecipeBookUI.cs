@@ -95,6 +95,8 @@ public class RecipeBookUI : MonoBehaviour
 
     public void SetOpen(bool open)
     {
+        if (!owner) return;
+
         if (open && (recipes == null || recipes.Length == 0 || pages == null || pages.Length == 0))
         {
             Debug.LogWarning("RecipeBookUI: assign Recipes and Pages", this);

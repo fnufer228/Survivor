@@ -35,6 +35,7 @@ public class NetworkMenuManager : MonoBehaviourPunCallbacks
     [SerializeField] private TMP_InputField maxPlayersInput;
     [SerializeField] private TMP_InputField passwordInput;
     [SerializeField] private GameObject enterPasswordPanel;
+    [SerializeField] private GameObject loadingImage;
 
     private const string LockedKey = "locked";
     public const string PwdKey = "pwd";
@@ -45,10 +46,12 @@ public class NetworkMenuManager : MonoBehaviourPunCallbacks
         Instance = this;
         // Обов'язково: майстер-клієнт вантажить сцену, а всі інші повторюють за ним.
         PhotonNetwork.AutomaticallySyncScene = true;
+        loadingImage.SetActive(true);
     }
 
     private void Start()
     {
+        CursorController.Show(this);
         HideEnterPasswordPanel();
         ShowPanel();
         SetStatus(string.Empty);
@@ -59,6 +62,11 @@ public class NetworkMenuManager : MonoBehaviourPunCallbacks
         
         // Дані для підключення беруться з PhotonServerSettings
         PhotonNetwork.ConnectUsingSettings();
+    }
+
+    private void OnDestroy()
+    {
+        CursorController.Hide(this);
     }
 
     public void ShowEnterPasswordPanel()
@@ -85,6 +93,7 @@ public class NetworkMenuManager : MonoBehaviourPunCallbacks
         SetStatus(string.Empty);
         SetPlayButton(true);
         PhotonNetwork.JoinLobby();
+        loadingImage.SetActive(false);
         CursorController.Set(this, true);
     }
 

@@ -1,5 +1,6 @@
 using Photon.Pun;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 [RequireComponent(typeof(CharacterController))]
 [RequireComponent(typeof(PhotonView))]
@@ -14,6 +15,8 @@ public class PlayerMovement : MonoBehaviour
 
     [Header("Movement")]
     public float moveSpeed = 6f;
+    public float sprintSpeed = 10f;
+    public KeyCode sprintKey = KeyCode.LeftShift;
     public float jumpForce = 6f;
     public float gravity   = -20f;
 
@@ -21,14 +24,19 @@ public class PlayerMovement : MonoBehaviour
     public float mouseSensitivity = 2f;
     public float minPitch = -80f;
     public float maxPitch = 80f;
-
+    
+    public Animator _animatorBody;
+    public Animator _animatorHands;
+    
     CharacterController _controller;
     PhotonView _photonView;
 
     float _pitch;
     float _verticalVelocity;
+    Vector3 lastPosition;
 
     public bool IsGrounded => _controller.isGrounded;
+    public bool IsSprinting { get; private set; }
 
     void Awake()
     {
@@ -38,6 +46,7 @@ public class PlayerMovement : MonoBehaviour
 
     void Start()
     {
+        lastPosition = transform.position;
         bool isMine = _photonView.IsMine;
 
         if (playerCamera != null)
@@ -56,11 +65,13 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
+        MoveAnimation();
         if (!_photonView.IsMine) return;
 
         bool frozen = RecipeBookUI.IsOpen;
         if (!frozen) Look();
         Move(frozen);
+        
     }
 
     void Look()
@@ -77,10 +88,14 @@ public class PlayerMovement : MonoBehaviour
 
     void Move(bool frozen)
     {
+        
         float x = frozen ? 0f : Input.GetAxisRaw("Horizontal");
         float z = frozen ? 0f : Input.GetAxisRaw("Vertical");
 
-        Vector3 move = (transform.right * x + transform.forward * z).normalized * moveSpeed;
+        IsSprinting = !frozen && z > 0f && Input.GetKey(sprintKey);
+        float speed = IsSprinting ? sprintSpeed : moveSpeed;
+
+        Vector3 move = (transform.right * x + transform.forward * z).normalized * speed;
 
         if (_controller.isGrounded)
         {
@@ -96,5 +111,15 @@ public class PlayerMovement : MonoBehaviour
 
         move.y = _verticalVelocity;
         _controller.Move(move * Time.deltaTime);
+    }
+
+    void MoveAnimation()
+    {
+        Vector3 delta = transform.position - lastPosition;
+        delta.y = 0f;
+        lastPosition = transform.position;
+
+        if (_animatorHands == null || !_animatorHands.isActiveAndEnabled) return;
+        _animatorHands.SetBool("IsRunning", delta.sqrMagnitude > 0.000001f);
     }
 }

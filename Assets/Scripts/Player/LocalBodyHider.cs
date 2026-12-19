@@ -6,7 +6,7 @@ public class LocalBodyHider : MonoBehaviourPun
 {
     [SerializeField] private Transform bodyRoot;
 
-    private void Start()
+    void Start()
     {
         if (!photonView.IsMine || bodyRoot == null) return;
         foreach (var r in bodyRoot.GetComponentsInChildren<Renderer>(true))
