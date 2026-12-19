@@ -78,6 +78,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 3551477279008391009, guid: f2c8a268516f40e4faf66d832e56f406, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2545322139801640651}
+    - targetCorrespondingSourceObject: {fileID: 3551477279008391009, guid: f2c8a268516f40e4faf66d832e56f406, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6183505291447210060}
+    - targetCorrespondingSourceObject: {fileID: 3551477279008391009, guid: f2c8a268516f40e4faf66d832e56f406, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7109112507916457360}
   m_SourcePrefab: {fileID: 100100000, guid: f2c8a268516f40e4faf66d832e56f406, type: 3}
 --- !u!1 &3352094164991967072 stripped
 GameObject:
@@ -96,6 +102,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4ef0cf8272e96c84cbf2b11b5a69613a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GoldenBoulder
+  visual: {fileID: 0}
+  shakeStrength: 0.08
+  shakeTime: 0.2
 --- !u!114 &2545322139801640651
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -113,3 +122,43 @@ MonoBehaviour:
   m_Center: {x: 0.030679524, y: 0.5641448, z: 0.055159092}
   m_Area: 1
   m_AffectedAgents: ffffffff
+--- !u!114 &6183505291447210060
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3352094164991967072}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa584fbee541324448dd18d8409c7a41, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PhotonUnityNetworking::Photon.Pun.PhotonView
+  ObservedComponentsFoldoutOpen: 1
+  Group: 0
+  prefixField: -1
+  Synchronization: 3
+  OwnershipTransfer: 0
+  observableSearch: 2
+  ObservedComponents:
+  - {fileID: 7109112507916457360}
+  sceneViewId: 0
+  InstantiationId: 0
+  isRuntimeInstantiated: 0
+--- !u!114 &7109112507916457360
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3352094164991967072}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 557eff3839fcbe84e8e2f2b56dcc8ae8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NetworkHealth
+  maxHealth: 1500
+  maxHitDistance: 10
+  damageableByPlayers: 0
+  destroyOnDeath: 0
+  destroyDelay: 0

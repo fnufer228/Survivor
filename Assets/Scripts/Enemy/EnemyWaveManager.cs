@@ -45,9 +45,6 @@ public class EnemyWaveManager : MonoBehaviour
     [SerializeField] float spawnRadiusMax = 90f;
     [SerializeField] float groupSpread = 6f;
 
-    [Header("Dawn")]
-    [SerializeField] float despawnStagger = 3f;
-
     public int CurrentNight { get; private set; }
     public bool IsNight { get; private set; }
     public event Action<int> NightStarted;
@@ -91,7 +88,6 @@ public class EnemyWaveManager : MonoBehaviour
         if (!_stateLoaded) LoadState();
 
         if (night) RunNight(dayNight, nightNumber);
-        else DespawnLeftovers();
     }
 
     void LoadState()
@@ -184,16 +180,6 @@ public class EnemyWaveManager : MonoBehaviour
             roll -= e.weight;
         }
         return options[options.Count - 1];
-    }
-
-    void DespawnLeftovers()
-    {
-        for (int i = EnemyAI.Active.Count - 1; i >= 0; i--)
-        {
-            EnemyAI enemy = EnemyAI.Active[i];
-            if (enemy != null && enemy.IsWaveEnemy && !enemy.DespawnScheduled)
-                enemy.ScheduleDespawn(Random.Range(0f, despawnStagger));
-        }
     }
 
     Vector3 Center()

@@ -8,6 +8,7 @@ public class NetworkHealth : MonoBehaviourPun, IDamageable, IPunObservable
 {
     [SerializeField] int maxHealth = 100;
     [SerializeField] float maxHitDistance = 6f;
+    [SerializeField] bool damageableByPlayers = true;
     [SerializeField] bool destroyOnDeath = true;
     [Tooltip("Seconds before the object is destroyed after death")]
     [SerializeField] float destroyDelay = 0f;
@@ -27,7 +28,7 @@ public class NetworkHealth : MonoBehaviourPun, IDamageable, IPunObservable
 
     public void TakeHit(int damage)
     {
-        if (IsDead) return;
+        if (IsDead || !damageableByPlayers) return;
 
         Player target = photonView.Owner ?? PhotonNetwork.MasterClient;
         photonView.RPC(nameof(RPC_RequestDamage), target, damage);
@@ -63,7 +64,7 @@ public class NetworkHealth : MonoBehaviourPun, IDamageable, IPunObservable
     [PunRPC]
     void RPC_RequestDamage(int damage, PhotonMessageInfo info)
     {
-        if (!photonView.IsMine || IsDead) return;
+        if (!photonView.IsMine || IsDead || !damageableByPlayers) return;
         if (!NetworkPlayer.IsNear(info.Sender, transform.position, maxHitDistance)) return;
 
         ApplyDamage(damage);
