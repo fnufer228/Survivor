@@ -96,6 +96,46 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 9
       objectReference: {fileID: 0}
+    - target: {fileID: -4860466830521946694, guid: 0c93aad1265b34c4881ccd1610280aa8, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.218
+      objectReference: {fileID: 0}
+    - target: {fileID: -4860466830521946694, guid: 0c93aad1265b34c4881ccd1610280aa8, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.267
+      objectReference: {fileID: 0}
+    - target: {fileID: -4860466830521946694, guid: 0c93aad1265b34c4881ccd1610280aa8, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0.584
+      objectReference: {fileID: 0}
+    - target: {fileID: -4860466830521946694, guid: 0c93aad1265b34c4881ccd1610280aa8, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.24632522
+      objectReference: {fileID: 0}
+    - target: {fileID: -4860466830521946694, guid: 0c93aad1265b34c4881ccd1610280aa8, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0.68927246
+      objectReference: {fileID: 0}
+    - target: {fileID: -4860466830521946694, guid: 0c93aad1265b34c4881ccd1610280aa8, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.13698871
+      objectReference: {fileID: 0}
+    - target: {fileID: -4860466830521946694, guid: 0c93aad1265b34c4881ccd1610280aa8, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0.6674289
+      objectReference: {fileID: 0}
+    - target: {fileID: -4860466830521946694, guid: 0c93aad1265b34c4881ccd1610280aa8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 31.495
+      objectReference: {fileID: 0}
+    - target: {fileID: -4860466830521946694, guid: 0c93aad1265b34c4881ccd1610280aa8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 89.175
+      objectReference: {fileID: 0}
+    - target: {fileID: -4860466830521946694, guid: 0c93aad1265b34c4881ccd1610280aa8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 170.552
+      objectReference: {fileID: 0}
     - target: {fileID: -4206177465515697263, guid: 0c93aad1265b34c4881ccd1610280aa8, type: 3}
       propertyPath: m_Layer
       value: 9
@@ -307,7 +347,7 @@ Animator:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5043502330670285840}
   m_Enabled: 1
-  m_Avatar: {fileID: 9000000, guid: 1a87b6ed660ec7443855bc9890568c1a, type: 3}
+  m_Avatar: {fileID: 9000000, guid: 0c93aad1265b34c4881ccd1610280aa8, type: 3}
   m_Controller: {fileID: 9100000, guid: b04de0d4ffc5f094c9f0e99592def132, type: 2}
   m_CullingMode: 1
   m_UpdateMode: 0
