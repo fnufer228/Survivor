@@ -236,6 +236,7 @@ public class BuildingManager : MonoBehaviourPunCallbacks
 
         GameObject instance = Instantiate(recipe.buildingPrefab, position, Quaternion.Euler(0f, yaw, 0f), transform);
         instance.name = $"Building_{id}_{recipe.name}";
+        if (instance.GetComponent<NavMeshBlocker>() == null) instance.AddComponent<NavMeshBlocker>();
 
         if (instance.GetComponentInChildren<PhotonView>(true) != null)
             Debug.LogWarning($"BuildingManager: {recipe.buildingPrefab.name} has a PhotonView. Buildings are spawned locally, remove it", recipe.buildingPrefab);

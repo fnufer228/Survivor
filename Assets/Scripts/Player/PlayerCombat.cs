@@ -16,14 +16,18 @@ public class PlayerCombat : MonoBehaviourPun
 
     float nextAttack;
 
+    NetworkHealth health;
+
     void Awake()
     {
         if (hotbar == null) hotbar = GetComponent<WeaponHotbar>();
+        health = GetComponent<NetworkHealth>();
     }
 
     void Update()
     {
         if (!photonView.IsMine || cam == null || Time.time < nextAttack || !Input.GetMouseButtonDown(0)) return;
+        if (health != null && health.IsDead) return;
         if (BuildPlacer.BlocksMouse || CursorController.IsVisible) return;
         if (hotbar != null) hotbar.PlayAttack();
     }

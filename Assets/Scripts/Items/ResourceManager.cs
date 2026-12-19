@@ -32,6 +32,8 @@ public class ResourceManager : MonoBehaviourPunCallbacks
     [SerializeField] LayerMask playerMask;
 
     public event System.Action<ResourceType> LocalHarvested;
+    public event System.Action Generated;
+    public bool IsGenerated => generated;
 
     readonly List<ResourceNode> nodes = new List<ResourceNode>();
     readonly Dictionary<int, int> removedAt = new Dictionary<int, int>();
@@ -85,6 +87,7 @@ public class ResourceManager : MonoBehaviourPunCallbacks
         if (generated) return;
         Generate(seed);
         generated = true;
+        Generated?.Invoke();
 
         if (!PhotonNetwork.IsMasterClient)
             photonView.RPC(nameof(RPC_RequestState), RpcTarget.MasterClient);

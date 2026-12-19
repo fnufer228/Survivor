@@ -8,6 +8,7 @@ public class NetworkHealth : MonoBehaviourPun, IDamageable, IPunObservable
 {
     [SerializeField] int maxHealth = 100;
     [SerializeField] float maxHitDistance = 6f;
+    [SerializeField] bool destroyOnDeath = true;
     [Tooltip("Seconds before the object is destroyed after death")]
     [SerializeField] float destroyDelay = 0f;
 
@@ -16,7 +17,9 @@ public class NetworkHealth : MonoBehaviourPun, IDamageable, IPunObservable
     public bool IsDead => Health <= 0;
 
     public event System.Action<int> HealthChanged;
+    public event System.Action Damaged;
     public event System.Action Died;
+    public event System.Action Revived;
 
     bool diedRaised;
 
@@ -30,17 +33,66 @@ public class NetworkHealth : MonoBehaviourPun, IDamageable, IPunObservable
         photonView.RPC(nameof(RPC_RequestDamage), target, damage);
     }
 
+    public void TakeEnemyHit(int damage, PhotonView attacker)
+    {
+        if (IsDead || attacker == null || !PhotonNetwork.IsMasterClient) return;
+
+        Player target = photonView.Owner ?? PhotonNetwork.MasterClient;
+        photonView.RPC(nameof(RPC_RequestEnemyDamage), target, damage, attacker.ViewID);
+    }
+
+    public void ScaleMaxHealth(float multiplier)
+    {
+        maxHealth = Mathf.Max(1, Mathf.RoundToInt(maxHealth * multiplier));
+        Health = maxHealth;
+        HealthChanged?.Invoke(Health);
+    }
+
+    public void Kill()
+    {
+        if (!photonView.IsMine || IsDead) return;
+        photonView.RPC(nameof(RPC_Died), RpcTarget.All);
+    }
+
+    public void Revive()
+    {
+        if (!photonView.IsMine) return;
+        photonView.RPC(nameof(RPC_Revived), RpcTarget.All);
+    }
+
     [PunRPC]
     void RPC_RequestDamage(int damage, PhotonMessageInfo info)
     {
         if (!photonView.IsMine || IsDead) return;
         if (!NetworkPlayer.IsNear(info.Sender, transform.position, maxHitDistance)) return;
 
+        ApplyDamage(damage);
+    }
+
+    [PunRPC]
+    void RPC_RequestEnemyDamage(int damage, int attackerViewId, PhotonMessageInfo info)
+    {
+        if (!photonView.IsMine || IsDead) return;
+        if (info.Sender != null && !info.Sender.IsMasterClient) return;
+
+        PhotonView attacker = PhotonView.Find(attackerViewId);
+        if (attacker == null) return;
+        if ((attacker.transform.position - transform.position).sqrMagnitude > maxHitDistance * maxHitDistance) return;
+
+        ApplyDamage(damage);
+    }
+
+    void ApplyDamage(int damage)
+    {
         SetHealth(Health - Mathf.Clamp(damage, 1, 1000));
+        photonView.RPC(nameof(RPC_Damaged), RpcTarget.All);
 
         if (IsDead)
             photonView.RPC(nameof(RPC_Died), RpcTarget.All);
     }
+
+    [PunRPC]
+    void RPC_Damaged() => Damaged?.Invoke();
 
     [PunRPC]
     void RPC_Died()
@@ -51,8 +103,16 @@ public class NetworkHealth : MonoBehaviourPun, IDamageable, IPunObservable
         SetHealth(0);
         Died?.Invoke();
 
-        if (photonView.IsMine)
+        if (destroyOnDeath && photonView.IsMine)
             StartCoroutine(DestroyAfterDelay());
+    }
+
+    [PunRPC]
+    void RPC_Revived()
+    {
+        diedRaised = false;
+        SetHealth(maxHealth);
+        Revived?.Invoke();
     }
 
     IEnumerator DestroyAfterDelay()
