@@ -8,9 +8,23 @@ public class NetworkPlayerSpawner : MonoBehaviourPunCallbacks
     public float spawnSpread;
     private bool spawned;
 
+    public static NetworkPlayerSpawner Instance { get; private set; }
+
+    void Awake()
+    {
+        Instance = this;
+    }
+
     void Start()
     {
         TrySpawn();
+    }
+
+    public Vector3 GetSpawnPosition()
+    {
+        int index = PhotonNetwork.LocalPlayer != null ? PhotonNetwork.LocalPlayer.ActorNumber : 0;
+        Vector3 offset = new Vector3((index % 4) * spawnSpread, 0f, (index / 4) * spawnSpread);
+        return spawnPoint.position + offset;
     }
 
     public override void OnJoinedRoom()
@@ -23,9 +37,6 @@ public class NetworkPlayerSpawner : MonoBehaviourPunCallbacks
         if (spawned || !PhotonNetwork.InRoom) return;
         spawned = true;
 
-        int index = PhotonNetwork.LocalPlayer.ActorNumber;
-        Vector3 offset = new Vector3((index % 4) * spawnSpread, 0f, (index / 4) * spawnSpread);
-
-        PhotonNetwork.Instantiate(playerPrefabName, spawnPoint.position + offset, spawnPoint.rotation);
+        PhotonNetwork.Instantiate(playerPrefabName, GetSpawnPosition(), spawnPoint.rotation);
     }
 }

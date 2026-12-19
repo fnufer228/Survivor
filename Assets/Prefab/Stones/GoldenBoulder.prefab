@@ -1,0 +1,164 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &2291318627261677569
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2784078008378677720, guid: f2c8a268516f40e4faf66d832e56f406, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 0971bb7d33d97a74f9db1c2e020fd143, type: 2}
+    - target: {fileID: 3551477279008391009, guid: f2c8a268516f40e4faf66d832e56f406, type: 3}
+      propertyPath: m_Name
+      value: GoldenBoulder
+      objectReference: {fileID: 0}
+    - target: {fileID: 8948987045619216429, guid: f2c8a268516f40e4faf66d832e56f406, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 3.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8948987045619216429, guid: f2c8a268516f40e4faf66d832e56f406, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 3.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8948987045619216429, guid: f2c8a268516f40e4faf66d832e56f406, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 3.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8948987045619216429, guid: f2c8a268516f40e4faf66d832e56f406, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8948987045619216429, guid: f2c8a268516f40e4faf66d832e56f406, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8948987045619216429, guid: f2c8a268516f40e4faf66d832e56f406, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8948987045619216429, guid: f2c8a268516f40e4faf66d832e56f406, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8948987045619216429, guid: f2c8a268516f40e4faf66d832e56f406, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8948987045619216429, guid: f2c8a268516f40e4faf66d832e56f406, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8948987045619216429, guid: f2c8a268516f40e4faf66d832e56f406, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8948987045619216429, guid: f2c8a268516f40e4faf66d832e56f406, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8948987045619216429, guid: f2c8a268516f40e4faf66d832e56f406, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8948987045619216429, guid: f2c8a268516f40e4faf66d832e56f406, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3551477279008391009, guid: f2c8a268516f40e4faf66d832e56f406, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6102811634497367605}
+    - targetCorrespondingSourceObject: {fileID: 3551477279008391009, guid: f2c8a268516f40e4faf66d832e56f406, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2545322139801640651}
+    - targetCorrespondingSourceObject: {fileID: 3551477279008391009, guid: f2c8a268516f40e4faf66d832e56f406, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6183505291447210060}
+    - targetCorrespondingSourceObject: {fileID: 3551477279008391009, guid: f2c8a268516f40e4faf66d832e56f406, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7109112507916457360}
+  m_SourcePrefab: {fileID: 100100000, guid: f2c8a268516f40e4faf66d832e56f406, type: 3}
+--- !u!1 &3352094164991967072 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3551477279008391009, guid: f2c8a268516f40e4faf66d832e56f406, type: 3}
+  m_PrefabInstance: {fileID: 2291318627261677569}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &6102811634497367605
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3352094164991967072}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ef0cf8272e96c84cbf2b11b5a69613a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GoldenBoulder
+  visual: {fileID: 0}
+  shakeStrength: 0.08
+  shakeTime: 0.2
+--- !u!114 &2545322139801640651
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3352094164991967072}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35e95dc5ff2b64380880dd7ac5922847, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshModifierVolume
+  m_SerializedVersion: 0
+  m_Size: {x: 1.2722515, y: 1.0718751, z: 1.027176}
+  m_Center: {x: 0.030679524, y: 0.5641448, z: 0.055159092}
+  m_Area: 1
+  m_AffectedAgents: ffffffff
+--- !u!114 &6183505291447210060
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3352094164991967072}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa584fbee541324448dd18d8409c7a41, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PhotonUnityNetworking::Photon.Pun.PhotonView
+  ObservedComponentsFoldoutOpen: 1
+  Group: 0
+  prefixField: -1
+  Synchronization: 3
+  OwnershipTransfer: 0
+  observableSearch: 2
+  ObservedComponents:
+  - {fileID: 7109112507916457360}
+  sceneViewId: 0
+  InstantiationId: 0
+  isRuntimeInstantiated: 0
+--- !u!114 &7109112507916457360
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3352094164991967072}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 557eff3839fcbe84e8e2f2b56dcc8ae8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NetworkHealth
+  maxHealth: 1500
+  maxHitDistance: 10
+  damageableByPlayers: 0
+  destroyOnDeath: 0
+  destroyDelay: 0

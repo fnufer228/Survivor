@@ -1,3 +1,4 @@
+using System.Collections;
 using Photon.Pun;
 using Photon.Realtime;
 using UnityEngine;
@@ -7,6 +8,8 @@ public class WeaponHotbar : MonoBehaviourPunCallbacks
 {
     public const int SlotCount = 3;
     const string WeaponKey = "weapon";
+    const string ArmsLayer = "Arms";
+    const string ArmsIdleState = "Empty";
 
     public static WeaponHotbar Local { get; private set; }
 
@@ -243,6 +246,10 @@ public class WeaponHotbar : MonoBehaviourPunCallbacks
             right = punchRight;
             punchRight = !punchRight;
         }
+        else if (IsAttackPlaying(equippedAnimator))
+        {
+            return;
+        }
 
         TriggerAttack(right);
         if (PhotonNetwork.InRoom) photonView.RPC(nameof(RPC_PlayAttack), RpcTarget.Others, right);
@@ -255,7 +262,27 @@ public class WeaponHotbar : MonoBehaviourPunCallbacks
     {
         WeaponData weapon = Current;
         if (equippedAnimator == null || weapon == null || string.IsNullOrEmpty(weapon.attackTrigger)) return;
-        equippedAnimator.SetTrigger(weapon == unarmed && right ? "Attack_Right" : weapon.attackTrigger);
+
+        string trigger = weapon == unarmed && right ? "Attack_Right" : weapon.attackTrigger;
+        equippedAnimator.SetTrigger(trigger);
+        StartCoroutine(ClearTrigger(equippedAnimator, trigger));
+    }
+
+    IEnumerator ClearTrigger(Animator animator, string trigger)
+    {
+        yield return null;
+        if (animator != null) animator.ResetTrigger(trigger);
+    }
+
+    bool IsAttackPlaying(Animator animator)
+    {
+        int layer = animator.GetLayerIndex(ArmsLayer);
+        if (layer < 0) return false;
+
+        if (animator.IsInTransition(layer))
+            return !animator.GetNextAnimatorStateInfo(layer).IsName(ArmsIdleState);
+
+        return !animator.GetCurrentAnimatorStateInfo(layer).IsName(ArmsIdleState);
     }
 
     public override void OnPlayerPropertiesUpdate(Player target, Hashtable changed)

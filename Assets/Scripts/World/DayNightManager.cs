@@ -56,6 +56,7 @@ public class DayNightManager : MonoBehaviour
     public float TimeOfDay { get; private set; }
     public bool IsDay => TimeOfDay >= 0.25f && TimeOfDay < 0.75f;
     public int DayIndex { get; private set; }
+    public bool HasTime { get; private set; }
 
     Material skyInstance, cloudInstance, sunInstance, moonInstance, starInstance;
     double roomStartTime = double.NaN;
@@ -154,6 +155,7 @@ public class DayNightManager : MonoBehaviour
     public void Refresh()
     {
         TimeOfDay = ComputeTimeOfDay();
+        HasTime = Application.isPlaying;
         Vector3 sunDir = SunDirection(TimeOfDay);
         Vector3 moonDir = -sunDir;
         float k = Mathf.InverseLerp(-0.35f, 0.6f, sunDir.y);

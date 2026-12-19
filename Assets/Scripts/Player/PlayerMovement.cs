@@ -30,6 +30,7 @@ public class PlayerMovement : MonoBehaviour
     
     CharacterController _controller;
     PhotonView _photonView;
+    NetworkHealth _health;
 
     float _pitch;
     float _verticalVelocity;
@@ -42,6 +43,7 @@ public class PlayerMovement : MonoBehaviour
     {
         _controller = GetComponent<CharacterController>();
         _photonView = GetComponent<PhotonView>();
+        _health = GetComponent<NetworkHealth>();
     }
 
     void Start()
@@ -68,7 +70,7 @@ public class PlayerMovement : MonoBehaviour
         MoveAnimation();
         if (!_photonView.IsMine) return;
 
-        bool frozen = RecipeBookUI.IsOpen;
+        bool frozen = RecipeBookUI.IsOpen || (_health != null && _health.IsDead);
         if (!frozen) Look();
         Move(frozen);
         
