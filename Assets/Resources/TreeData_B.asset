@@ -14,11 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   displayName: Tree
   maxStack: 10
+  maxAmount: 0
   prefab: {fileID: 7345432698628884168, guid: 37a4e02f1cf43d245bbfb14f1c24b3e6, type: 3}
+  footRadius: 1.23
   spawnWeight: 2.25
   maxHealth: 50
+  needsTool: 1
   respawnSeconds: 300
   harvestMode: 0
   drop:
     item: {fileID: 11400000, guid: 02f37a5d0f0131c4c8ad699e06726898, type: 2}
+    min: 1
+    max: 1
+  extraDrops: []
   icon: {fileID: 0}

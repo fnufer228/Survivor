@@ -12,12 +12,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 261cc8cd20d6ecd468e4ebdcaaa6cdfd, type: 3}
   m_Name: Axe
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
-  item: {fileID: 0}
+  item: {fileID: 11400000, guid: b945aa10fdf17bb4ba1171baea5c5061, type: 2}
   displayName: Axe
-  icon: {fileID: -6499398393912579789, guid: b2463c9789e6a424fb32cb862f8e30fb, type: 3}
+  icon: {fileID: 21300000, guid: 145dcf576cd974443a4a0ce7f564828e, type: 3}
   damage: 15
   resourceDamage: 17
   reach: 2.5
   cooldown: 0.8
   hitDelay: 0.3
   attackTrigger: Attack_Axe
+  throwable: 0
+  throwDamage: 40
+  throwSpeed: 34
+  throwGravity: 7
+  projectile: {fileID: 0}
+  pickup: {fileID: 0}
+  aimFov: 48

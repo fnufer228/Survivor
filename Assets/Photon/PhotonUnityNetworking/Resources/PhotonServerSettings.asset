@@ -66,6 +66,23 @@ MonoBehaviour:
   - RPC_Damaged
   - RPC_RequestEnemyDamage
   - RPC_Revived
+  - RPC_Blocked
+  - RPC_Cry
+  - RPC_Shoot
+  - RPC_Aim
+  - RPC_PlayThrow
+  - RPC_RequestProjectileDamage
+  - RPC_RequestThrownDrop
+  - RPC_Throw
+  - RPC_Settle
+  - RPC_Toss
+  - RPC_BuildingBroken
+  - RPC_BuildingHit
+  - RPC_Built
+  - RPC_RequestBuild
+  - RPC_RequestToss
+  - RPC_AimSpear
+  - RPC_ThrowSpear
   DisableAutoOpenWizard: 1
   ShowSettings: 0
   DevRegionSetOnce: 0

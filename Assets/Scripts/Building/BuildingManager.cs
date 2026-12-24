@@ -26,6 +26,11 @@ public class BuildingManager : MonoBehaviourPunCallbacks
 
     [Header("Validation")]
     [SerializeField] float maxReach = 12f;
+    [Tooltip("Two buildings of one kind can not stand closer than this")]
+    [SerializeField] float sameBuildingGap = 0.35f;
+
+    [Header("Breaking")]
+    [SerializeField] float breakDropHeight = 1f;
 
     [Header("Testing")]
     [Tooltip("Lets players deliver resources carried in hands without carrying them. Turn off when carrying is done")]
@@ -37,6 +42,7 @@ public class BuildingManager : MonoBehaviourPunCallbacks
         public Vector3 Position;
         public float Yaw;
         public GameObject Instance;
+        public BuildingHealth Health;
     }
 
     readonly Dictionary<int, BuildSite> sites = new Dictionary<int, BuildSite>();
@@ -222,7 +228,94 @@ public class BuildingManager : MonoBehaviourPunCallbacks
         CreateBuilding(siteId, recipeIndex, position, yaw);
     }
 
-    void CreateBuilding(int id, int recipeIndex, Vector3 position, float yaw)
+    public void RequestBuild(BuildingRecipe recipe, Vector3 position, float yaw)
+    {
+        int index = System.Array.IndexOf(recipes, recipe);
+        if (index < 0)
+        {
+            Debug.LogError($"BuildingManager: {recipe.name} is not in Recipes", this);
+            return;
+        }
+        photonView.RPC(nameof(RPC_RequestBuild), RpcTarget.MasterClient, index, position, yaw);
+    }
+
+    [PunRPC]
+    void RPC_RequestBuild(int recipeIndex, Vector3 position, float yaw, PhotonMessageInfo info)
+    {
+        if (!PhotonNetwork.IsMasterClient || !ValidRecipe(recipeIndex)) return;
+
+        if (!NetworkPlayer.IsNear(info.Sender, position, maxReach) || IsOccupied(recipeIndex, position))
+        {
+            photonView.RPC(nameof(RPC_Refund), info.Sender, recipeIndex, 0);
+            return;
+        }
+
+        photonView.RPC(nameof(RPC_Built), RpcTarget.All, nextId++, recipeIndex, position, yaw);
+    }
+
+    bool IsOccupied(int recipeIndex, Vector3 position)
+    {
+        foreach (PlacedBuilding building in buildings.Values)
+            if (building.RecipeIndex == recipeIndex && (building.Position - position).sqrMagnitude < sameBuildingGap * sameBuildingGap) return true;
+        return false;
+    }
+
+    [PunRPC]
+    void RPC_Built(int id, int recipeIndex, Vector3 position, float yaw)
+    {
+        CreateBuilding(id, recipeIndex, position, yaw);
+        if (buildings.TryGetValue(id, out PlacedBuilding building) && building.Health != null) building.Health.PlayPlaced();
+    }
+
+    public void RequestDamage(BuildingHealth building, int damage)
+    {
+        photonView.RPC(nameof(RPC_RequestDamage), RpcTarget.MasterClient, building.Id, damage);
+    }
+
+    [PunRPC]
+    void RPC_RequestDamage(int id, int damage, PhotonMessageInfo info)
+    {
+        if (!PhotonNetwork.IsMasterClient || !buildings.TryGetValue(id, out PlacedBuilding building) || building.Health == null) return;
+        if (!NetworkPlayer.IsNear(info.Sender, building.Position, maxReach)) return;
+        Damage(building.Health, damage);
+    }
+
+    public void Damage(BuildingHealth building, int damage)
+    {
+        if (!PhotonNetwork.IsMasterClient || !building.IsAlive || !buildings.ContainsKey(building.Id)) return;
+
+        int health = building.Health - Mathf.Clamp(damage, 1, 1000);
+        if (health > 0)
+        {
+            photonView.RPC(nameof(RPC_BuildingHit), RpcTarget.All, building.Id, health);
+            return;
+        }
+
+        Vector3 center = building.transform.position;
+        BuildingRecipe recipe = building.Recipe;
+        photonView.RPC(nameof(RPC_BuildingBroken), RpcTarget.All, building.Id);
+
+        if (DropManager.Instance == null || recipe.breakDrops == null) return;
+        foreach (RandomDrop drop in recipe.breakDrops) DropManager.Instance.SpawnRandom(drop, center, breakDropHeight);
+    }
+
+    [PunRPC]
+    void RPC_BuildingHit(int id, int health)
+    {
+        if (buildings.TryGetValue(id, out PlacedBuilding building) && building.Health != null) building.Health.SetHealth(health);
+    }
+
+    [PunRPC]
+    void RPC_BuildingBroken(int id)
+    {
+        if (!buildings.TryGetValue(id, out PlacedBuilding building)) return;
+        buildings.Remove(id);
+        if (building.Instance == null) return;
+        if (building.Health != null) building.Health.Break(Vector3.zero);
+        Destroy(building.Instance);
+    }
+
+    void CreateBuilding(int id, int recipeIndex, Vector3 position, float yaw, int health = 0)
     {
         if (!ValidRecipe(recipeIndex) || buildings.ContainsKey(id)) return;
         nextId = Mathf.Max(nextId, id + 1);
@@ -241,12 +334,20 @@ public class BuildingManager : MonoBehaviourPunCallbacks
         if (instance.GetComponentInChildren<PhotonView>(true) != null)
             Debug.LogWarning($"BuildingManager: {recipe.buildingPrefab.name} has a PhotonView. Buildings are spawned locally, remove it", recipe.buildingPrefab);
 
+        BuildingHealth durability = null;
+        if (recipe.maxHealth > 0)
+        {
+            durability = instance.AddComponent<BuildingHealth>();
+            durability.Init(id, recipe, health > 0 ? health : recipe.maxHealth);
+        }
+
         buildings[id] = new PlacedBuilding
         {
             RecipeIndex = recipeIndex,
             Position = position,
             Yaw = yaw,
-            Instance = instance
+            Instance = instance,
+            Health = durability
         };
     }
 
@@ -356,6 +457,7 @@ public class BuildingManager : MonoBehaviourPunCallbacks
         var buildingIds = new int[buildingCount];
         var buildingRecipes = new int[buildingCount];
         var buildingPoses = new float[buildingCount * 4];
+        var buildingHealths = new int[buildingCount];
 
         i = 0;
         foreach (var kv in buildings)
@@ -363,20 +465,21 @@ public class BuildingManager : MonoBehaviourPunCallbacks
             buildingIds[i] = kv.Key;
             buildingRecipes[i] = kv.Value.RecipeIndex;
             WritePose(buildingPoses, i, kv.Value.Position, kv.Value.Yaw);
+            buildingHealths[i] = kv.Value.Health != null ? kv.Value.Health.Health : 0;
             i++;
         }
 
         photonView.RPC(nameof(RPC_State), info.Sender,
             siteIds, siteRecipes, sitePoses, delivered.ToArray(),
-            buildingIds, buildingRecipes, buildingPoses);
+            buildingIds, buildingRecipes, buildingPoses, buildingHealths);
     }
 
     [PunRPC]
     void RPC_State(int[] siteIds, int[] siteRecipes, float[] sitePoses, int[] delivered,
-        int[] buildingIds, int[] buildingRecipes, float[] buildingPoses)
+        int[] buildingIds, int[] buildingRecipes, float[] buildingPoses, int[] buildingHealths)
     {
         for (int i = 0; i < buildingIds.Length; i++)
-            CreateBuilding(buildingIds[i], buildingRecipes[i], ReadPosition(buildingPoses, i), buildingPoses[i * 4 + 3]);
+            CreateBuilding(buildingIds[i], buildingRecipes[i], ReadPosition(buildingPoses, i), buildingPoses[i * 4 + 3], buildingHealths[i]);
 
         int offset = 0;
         for (int i = 0; i < siteIds.Length; i++)

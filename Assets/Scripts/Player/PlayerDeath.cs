@@ -10,11 +10,19 @@ public class PlayerDeath : MonoBehaviourPun
 
     [SerializeField] float respawnDelay = 3f;
     [SerializeField] Transform cameraRoot;
-    [SerializeField] float deadCameraDrop = 1.2f;
+    [SerializeField] float deadCameraDrop = 0.85f;
 
     NetworkHealth _health;
     CharacterController _controller;
     Vector3 _cameraBaseLocal;
+
+    public static Transform FindBody(Photon.Realtime.Player player)
+    {
+        if (player == null) return null;
+        foreach (NetworkHealth health in Players)
+            if (health != null && health.photonView.OwnerActorNr == player.ActorNumber) return health.transform;
+        return null;
+    }
 
     void Awake()
     {

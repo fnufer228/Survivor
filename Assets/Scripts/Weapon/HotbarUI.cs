@@ -10,6 +10,9 @@ public class HotbarUI : MonoBehaviour
     {
         PhotonView view = GetComponentInParent<PhotonView>();
         if (view != null && !view.IsMine) gameObject.SetActive(false);
+
+        for (int i = 0; i < slots.Length; i++)
+            if (slots[i] != null) slots[i].SetKey((i + 1).ToString());
     }
 
     void Update()

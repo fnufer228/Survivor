@@ -14,4 +14,10 @@ public class WeaponController : MonoBehaviour
     {
         _playerCombatplayer.Attack();
     }
+
+    public void Throw()
+    {
+        PlayerThrow thrower = GetComponentInParent<PlayerThrow>();
+        if (thrower != null) thrower.Release();
+    }
 }

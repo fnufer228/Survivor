@@ -332,6 +332,15 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 0c93aad1265b34c4881ccd1610280aa8, type: 3}
       insertIndex: -1
       addedObject: {fileID: 8066705806378824621}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 0c93aad1265b34c4881ccd1610280aa8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6275816436459372654}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 0c93aad1265b34c4881ccd1610280aa8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7204193596412334275}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 0c93aad1265b34c4881ccd1610280aa8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7423478683606316057}
   m_SourcePrefab: {fileID: 100100000, guid: 0c93aad1265b34c4881ccd1610280aa8, type: 3}
 --- !u!1 &5043502330670285840 stripped
 GameObject:
@@ -348,7 +357,7 @@ Animator:
   m_GameObject: {fileID: 5043502330670285840}
   m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: 0c93aad1265b34c4881ccd1610280aa8, type: 3}
-  m_Controller: {fileID: 9100000, guid: b04de0d4ffc5f094c9f0e99592def132, type: 2}
+  m_Controller: {fileID: 9100000, guid: 7916304784b465d44b408703e382c2cf, type: 2}
   m_CullingMode: 1
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -477,19 +486,48 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b53c6a785a3c8e6418c5f56fd60fda6d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAI
+  displayName: 
+  isBoss: 0
+  canStagger: 1
   detectRange: 15
   loseRange: 25
+  viewAngle: 200
+  hearRange: 5
+  crouchedSight: 0.55
+  sightBlockers:
+    serializedVersion: 2
+    m_Bits: 1217
+  memory: 9
+  alertRadius: 11
   moveSpeed: 2.6
-  marchSpeedFactor: 0.6
+  marchSpeed: 1.6
+  waterSpeed: 0.6
+  flankAngle: 65
   turnSpeed: 360
   repathInterval: 0.25
+  dashFactor: 1
+  dashDistance: 9
+  dashDuration: 0.8
+  dashCooldown: 4
+  weaveWidth: 0
+  weaveSpeed: 3
   slotSpread: 50
   slotShiftWhenBlocked: 25
   attackDamage: 20
   attackRange: 2.4
   attackCooldown: 2
-  attackHitDelay: 1
-  attackDuration: 1.2
+  attackHitDelay: 0.85
+  attackDuration: 1.4
+  splashRadius: 0
+  buildingMask:
+    serializedVersion: 2
+    m_Bits: 1024
+  siegeDistance: 4.5
+  siegeShootRange: 7
+  siegeTime: 7
+  knockback: 1.6
+  staggerTime: 0.45
+  staggerSpeed: 0.12
   animator: {fileID: 6076722337308802585}
 --- !u!195 &8066705806378824621
 NavMeshAgent:
@@ -513,3 +551,73 @@ NavMeshAgent:
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 2
+--- !u!114 &6275816436459372654
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5043502330670285840}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec77dd84605826c468168e3149cd1166, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyFlinch
+  animator: {fileID: 6076722337308802585}
+  power: 190
+  stiffness: 210
+  damping: 26
+  maxAngle: 13
+  headLag: 0.55
+--- !u!114 &7204193596412334275
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5043502330670285840}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e4f3f26c4e3673245ade9a75e9eec933, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CombatVoice
+  body: 0
+  hurt:
+  - {fileID: 8300000, guid: a7a53afc3d8613045bda11fb64153c8b, type: 3}
+  - {fileID: 8300000, guid: 170d412bdf7803741a23520999d9cc67, type: 3}
+  - {fileID: 8300000, guid: da6e033b4eca4f744b8b9751d347ffe2, type: 3}
+  - {fileID: 8300000, guid: a7ca3aaeb466fad43bda06c53ff10fbd, type: 3}
+  - {fileID: 8300000, guid: 70e58006f390f084db3a362aee79f45c, type: 3}
+  death:
+  - {fileID: 8300000, guid: 4824832c0f8ab144fb35ae31f51d3ce7, type: 3}
+  - {fileID: 8300000, guid: 8ec9b66d004bc464bbe5d58a5f1ffe2d, type: 3}
+  - {fileID: 8300000, guid: 65695f1fd8a028a4c8b93320c9fd0c59, type: 3}
+  attack:
+  - {fileID: 8300000, guid: b0e5d0cd9a0bcc64a9ac569a47871c9c, type: 3}
+  - {fileID: 8300000, guid: 5f557032fc94d484ea807bada98e0b96, type: 3}
+  - {fileID: 8300000, guid: 1fd6881b70c87d84190c90525480e34f, type: 3}
+  - {fileID: 8300000, guid: 0443472c3ffe3824cac7a3a70cc1801b, type: 3}
+  cry:
+  - {fileID: 8300000, guid: a784eece65b40614a9373b5b08892f49, type: 3}
+  volume: 0.75
+  range: 42
+  pitch: {x: 0.703, y: 0.7844}
+  attackChance: 0.55
+  mouthHeight: 1
+--- !u!114 &7423478683606316057
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5043502330670285840}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fae6e183d0dff3f4581ccb5a47f36e67, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Footsteps
+  loudness: 1.5
+  pitch: 0.8
+  stride: {x: 0.75, y: 1.7}
+  runSpeed: 5
+  reach: 0.35

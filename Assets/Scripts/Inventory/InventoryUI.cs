@@ -5,7 +5,10 @@ public class InventoryUI : MonoBehaviour
 {
     [SerializeField] private GameObject inventoryCamera;
     [SerializeField] private GameObject playerCamera;
+    [SerializeField] private GameObject craftingCanvas;
     [SerializeField] private KeyCode inventoryKey = KeyCode.Tab;
+
+    public static bool IsOpen { get; private set; }
 
     private bool isOpen;
     private PlayerMovement localPlayer;
@@ -17,7 +20,7 @@ public class InventoryUI : MonoBehaviour
 
     private void Update()
     {
-        if (Input.GetKeyDown(inventoryKey))
+        if (!PauseMenu.IsOpen && Input.GetKeyDown(inventoryKey))
             ToggleInventory();
     }
 
@@ -29,6 +32,7 @@ public class InventoryUI : MonoBehaviour
     public void SetInventoryState(bool state)
     {
         isOpen = state;
+        IsOpen = state;
 
         CursorController.Set(this, state);
 
@@ -43,8 +47,16 @@ public class InventoryUI : MonoBehaviour
         if (playerCamera != null)
             playerCamera.SetActive(!state);
 
+        if (craftingCanvas != null)
+            craftingCanvas.SetActive(state);
+
         if (InventoryManager.Instance != null)
             InventoryManager.Instance.RefreshInventory();
+    }
+
+    private void OnDestroy()
+    {
+        IsOpen = false;
     }
 
     private void ResolveLocalPlayer()

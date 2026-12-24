@@ -19,7 +19,7 @@ public class PlayerHarvester : MonoBehaviourPun
     {
         if (!photonView.IsMine || playerCamera == null) return;
 
-        if (RecipeBookUI.IsOpen)
+        if (RecipeBookUI.IsOpen || PauseMenu.IsOpen)
         {
             SetCurrent(null);
             return;

@@ -49,6 +49,24 @@ public class ResourceNode : MonoBehaviour, IDamageable, IInteractable
     public void PlayHit()
     {
         if (gameObject.activeInHierarchy) StartCoroutine(Shake());
+        SoundLibrary library = SoundLibrary.Instance;
+        if (library != null && Type != null) Sfx.Play(Type.needsTool ? library.hitWood : library.hitBush, transform.position + Vector3.up * 0.8f);
+    }
+
+    public void PlayBroken()
+    {
+        SoundLibrary library = SoundLibrary.Instance;
+        if (library == null || Type == null || Type.harvestMode != HarvestMode.Hit) return;
+        if (Type.needsTool) Sfx.Play(library.hitWood, transform.position + Vector3.up * 0.8f);
+        Sfx.Play(Type.needsTool ? library.treeFall : library.bushBreak, transform.position + Vector3.up);
+    }
+
+    public void Shiver()
+    {
+        if (!IsRegistered || !gameObject.activeInHierarchy) return;
+        StopAllCoroutines();
+        transform.localScale = baseScale;
+        StartCoroutine(Shake());
     }
  
     public void PlayRespawn()

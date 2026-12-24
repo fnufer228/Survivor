@@ -13,6 +13,7 @@ public class GoldenBoulder : MonoBehaviour
     public bool IsAlive => Health != null && !Health.IsDead;
     public Vector3 Position { get; private set; }
     public float Radius { get; private set; }
+    public Vector3 AimPoint { get; private set; }
 
     Vector3 _visualRest;
     float _shakeUntil;
@@ -39,6 +40,7 @@ public class GoldenBoulder : MonoBehaviour
     {
         Position = transform.position;
         Radius = 1f;
+        AimPoint = transform.position + Vector3.up;
 
         Collider[] colliders = GetComponentsInChildren<Collider>();
         if (colliders.Length == 0) return;
@@ -48,6 +50,7 @@ public class GoldenBoulder : MonoBehaviour
 
         Position = new Vector3(bounds.center.x, transform.position.y, bounds.center.z);
         Radius = (bounds.extents.x + bounds.extents.z) * 0.5f;
+        AimPoint = bounds.center;
     }
 
     public float SurfaceDistance(Vector3 point)

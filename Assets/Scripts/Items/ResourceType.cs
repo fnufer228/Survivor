@@ -31,8 +31,12 @@ public class ResourceType : ScriptableObject
     [Tooltip("Most of this item the inventory can hold. 0 = no limit")]
     [Min(0)] public int maxAmount;
     public GameObject prefab;
+    [Tooltip("How far the roots or the bottom reach from the middle. On slopes it sinks so that no side hangs in the air")]
+    [Min(0f)] public float footRadius;
     public float spawnWeight = 1;
     public int maxHealth = 1;
+    [Tooltip("Bare hands do nothing to it")]
+    public bool needsTool;
     public float respawnSeconds = 300;
     public HarvestMode harvestMode;
     public DropEntry drop;

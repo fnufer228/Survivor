@@ -81,7 +81,7 @@ public class RecipeBookUI : MonoBehaviour
 
     void Update()
     {
-        if (!IsLocal) return;
+        if (!IsLocal || PauseMenu.IsOpen) return;
 
         if (Input.GetKeyDown(toggleKey))
         {

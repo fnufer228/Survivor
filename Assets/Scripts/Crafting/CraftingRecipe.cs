@@ -11,6 +11,7 @@ public class CraftingRecipe : ScriptableObject
         public int amount = 1;
     }
 
+    public string title;
     public List<Ingredient> ingredients = new List<Ingredient>();
     public ResourceType result;
     public int resultAmount = 1;

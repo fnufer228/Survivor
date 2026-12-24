@@ -12,12 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 261cc8cd20d6ecd468e4ebdcaaa6cdfd, type: 3}
   m_Name: Spear
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
-  item: {fileID: 0}
+  item: {fileID: 11400000, guid: d5bbeed26338ca146985a82b58c2149f, type: 2}
   displayName: Spear
-  icon: {fileID: -2441155575844577465, guid: af0d7ccec43c03b43b5eb4cdba02d835, type: 3}
+  icon: {fileID: 21300000, guid: 12e34b45d4f275d4dba6ab81f5c4ffe8, type: 3}
   damage: 25
   resourceDamage: 5
   reach: 3.2
-  cooldown: 0.9
+  cooldown: 1
   hitDelay: 0.25
   attackTrigger: Attack_Spear
+  thrust: 1
+  lungeDistance: 0
+  lungeDelay: 0.28
+  lungeTime: 0.1
+  throwable: 1
+  throwDamage: 40
+  throwSpeed: 26
+  throwGravity: 9.8
+  projectile: {fileID: 6732104887019817007, guid: e8f9827b2ccf67a41b8d345606695d48, type: 3}
+  pickup: {fileID: 11400000, guid: 71d6b358b5384e24fb7b2be4c78c4c7b, type: 2}
+  aimFov: 46

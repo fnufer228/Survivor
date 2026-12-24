@@ -11,8 +11,23 @@ public class HotbarSlotUI : MonoBehaviour
     [SerializeField] TMP_Text countText;
     [SerializeField] Text countLegacyText;
 
-    [SerializeField] Color normalColor = new Color(1f, 1f, 1f, 0.45f);
-    [SerializeField] Color selectedColor = new Color(1f, 0.85f, 0.4f, 1f);
+    [Header("Look")]
+    [SerializeField] Sprite normalSprite;
+    [SerializeField] Sprite selectedSprite;
+    [SerializeField] Color emptyColor = new Color(1f, 1f, 1f, 0.7f);
+    [SerializeField] float selectedScale = 1.12f;
+    [SerializeField] float scaleSpeed = 1.5f;
+
+    [Header("Key badge")]
+    [SerializeField] Image keyBadge;
+    [SerializeField] TMP_Text keyText;
+    [SerializeField] Color keyColor = new Color(0.93f, 0.89f, 0.74f, 1f);
+    [SerializeField] Color keySelectedColor = new Color(1f, 0.78f, 0.3f, 1f);
+
+    public void SetKey(string key)
+    {
+        if (keyText != null) keyText.text = key;
+    }
 
     public void Show(Sprite icon, int count, bool showCount, bool isSelected)
     {
@@ -23,7 +38,15 @@ public class HotbarSlotUI : MonoBehaviour
         }
 
         if (background != null)
-            background.color = isSelected ? selectedColor : normalColor;
+        {
+            background.sprite = isSelected ? selectedSprite : normalSprite;
+            background.color = icon != null ? Color.white : emptyColor;
+        }
+
+        if (keyBadge != null) keyBadge.color = isSelected ? keySelectedColor : keyColor;
+
+        float scale = Mathf.MoveTowards(transform.localScale.x, isSelected ? selectedScale : 1f, scaleSpeed * Time.unscaledDeltaTime);
+        transform.localScale = new Vector3(scale, scale, 1f);
 
         SetCount(showCount && icon != null ? count.ToString() : null);
     }

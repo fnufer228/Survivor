@@ -58,7 +58,7 @@ Shader "Survivor/SkyGradient"
                 float3 d = normalize(i.dir);
                 half3 col = d.y >= 0
                     ? lerp(_HorizonColor.rgb, _TopColor.rgb, pow(saturate(d.y), _GradientPower))
-                    : lerp(_HorizonColor.rgb, _BottomColor.rgb, pow(saturate(-d.y * 3.0), 0.5));
+                    : lerp(_HorizonColor.rgb, _BottomColor.rgb, smoothstep(0.2, 0.7, -d.y));
                 float sun = pow(saturate(dot(d, normalize(_SunDir.xyz))), _SunGlowSize);
                 float moon = pow(saturate(dot(d, normalize(_MoonDir.xyz))), 24.0);
                 col += _SunGlowColor.rgb * sun * _SunGlowStrength;

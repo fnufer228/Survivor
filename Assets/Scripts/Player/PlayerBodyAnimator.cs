@@ -23,12 +23,18 @@ public class PlayerBodyAnimator : MonoBehaviourPun, IPunObservable
 
     [Header("Look up and down")]
     [Tooltip("Camera pitch is clamped to this angle before bending the body")]
-    [SerializeField] float maxLookPitch = 70f;
+    [SerializeField] float maxLookPitch = 45f;
 
     [Tooltip("Share of the pitch each bone takes. Spine, Chest, Neck, Head. The sum should be about 1")]
     [SerializeField] float[] pitchWeights = { 0.2f, 0.3f, 0.2f, 0.3f };
 
     [SerializeField] float speedSmoothing = 10f;
+
+    [Header("Crouch")]
+    [Tooltip("How far the hips go down")]
+    [SerializeField] float hipsDrop = 0.17f;
+    [SerializeField] float hipsBack = 0.05f;
+    [SerializeField] float crouchLean = 22f;
 
     public Animator Body => body;
 
@@ -37,6 +43,8 @@ public class PlayerBodyAnimator : MonoBehaviourPun, IPunObservable
     float airTime;
     bool airborne;
     Transform[] pitchBones;
+    Transform hips;
+    Transform[] legs;
 
     void Awake()
     {
@@ -50,6 +58,12 @@ public class PlayerBodyAnimator : MonoBehaviourPun, IPunObservable
             body.GetBoneTransform(HumanBodyBones.Chest),
             body.GetBoneTransform(HumanBodyBones.Neck),
             body.GetBoneTransform(HumanBodyBones.Head)
+        };
+        hips = body.GetBoneTransform(HumanBodyBones.Hips);
+        legs = new[]
+        {
+            body.GetBoneTransform(HumanBodyBones.LeftUpperLeg), body.GetBoneTransform(HumanBodyBones.LeftLowerLeg), body.GetBoneTransform(HumanBodyBones.LeftFoot),
+            body.GetBoneTransform(HumanBodyBones.RightUpperLeg), body.GetBoneTransform(HumanBodyBones.RightLowerLeg), body.GetBoneTransform(HumanBodyBones.RightFoot)
         };
     }
 
@@ -81,7 +95,9 @@ public class PlayerBodyAnimator : MonoBehaviourPun, IPunObservable
 
     void LateUpdate()
     {
-        if (body == null || cameraPivot == null || pitchBones == null) return;
+        if (body == null || pitchBones == null) return;
+        Crouch();
+        if (cameraPivot == null) return;
 
         float pitch = Mathf.Clamp(Mathf.DeltaAngle(0f, cameraPivot.localEulerAngles.x), -maxLookPitch, maxLookPitch);
         Vector3 axis = transform.right;
@@ -93,9 +109,53 @@ public class PlayerBodyAnimator : MonoBehaviourPun, IPunObservable
         }
     }
 
+    void Crouch()
+    {
+        if (movement == null || hips == null || movement.CrouchAmount <= 0f) return;
+
+        float amount = Mathf.SmoothStep(0f, 1f, movement.CrouchAmount);
+        Vector3 leftFoot = legs[2].position;
+        Vector3 rightFoot = legs[5].position;
+        Quaternion leftTurn = legs[2].rotation;
+        Quaternion rightTurn = legs[5].rotation;
+
+        hips.position += (Vector3.down * hipsDrop - transform.forward * hipsBack) * amount;
+        if (pitchBones[0] != null) pitchBones[0].rotation = Quaternion.AngleAxis(crouchLean * amount, transform.right) * pitchBones[0].rotation;
+        if (pitchBones[3] != null) pitchBones[3].rotation = Quaternion.AngleAxis(-crouchLean * amount, transform.right) * pitchBones[3].rotation;
+
+        BendLeg(legs[0], legs[1], legs[2], leftFoot, leftTurn);
+        BendLeg(legs[3], legs[4], legs[5], rightFoot, rightTurn);
+    }
+
+    void BendLeg(Transform thigh, Transform shin, Transform foot, Vector3 target, Quaternion footTurn)
+    {
+        float upper = Vector3.Distance(thigh.position, shin.position);
+        float lower = Vector3.Distance(shin.position, foot.position);
+        Vector3 reach = target - thigh.position;
+        float length = Mathf.Clamp(reach.magnitude, 0.01f, (upper + lower) * 0.999f);
+        Vector3 direction = reach.normalized;
+        Vector3 forward = Vector3.ProjectOnPlane(transform.forward, direction).normalized;
+
+        float along = (upper * upper - lower * lower + length * length) / (2f * length);
+        float bend = Mathf.Sqrt(Mathf.Max(0f, upper * upper - along * along));
+        Vector3 knee = thigh.position + direction * along + forward * bend;
+
+        thigh.rotation = Quaternion.FromToRotation(shin.position - thigh.position, knee - thigh.position) * thigh.rotation;
+        shin.rotation = Quaternion.FromToRotation(foot.position - shin.position, target - shin.position) * shin.rotation;
+        foot.rotation = footTurn;
+    }
+
     public void OnPhotonSerializeView(PhotonStream stream, PhotonMessageInfo info)
     {
-        if (stream.IsWriting) stream.SendNext(airborne);
-        else airborne = (bool)stream.ReceiveNext();
+        if (stream.IsWriting)
+        {
+            stream.SendNext(airborne);
+            stream.SendNext(movement != null && movement.IsCrouching);
+            return;
+        }
+
+        airborne = (bool)stream.ReceiveNext();
+        bool crouching = (bool)stream.ReceiveNext();
+        if (movement != null) movement.IsCrouching = crouching;
     }
 }

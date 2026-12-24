@@ -15,4 +15,7 @@ MonoBehaviour:
   itemId: wood
   displayName: Wood
   prefab: {fileID: 7821305093305369737, guid: 36093fcf891f41b4d80af790a4d4afdd, type: 3}
+  inventoryItem: {fileID: 0}
   amount: 1
+  airDrag: 0.3
+  spinDrag: 1

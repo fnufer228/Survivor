@@ -43,6 +43,8 @@ public class DayNightManager : MonoBehaviour
     public Color moonLightColor = new Color(0.62f, 0.68f, 1f);
     public float cloudSpeed = 0.6f;
     public float sunRaySpin = 6f;
+    [Tooltip("Thickness of the haze over far mountains and the sea")]
+    public float fogDensity = 0.00085f;
 
     public Gradient skyTop = G((0f, C(10, 18, 84)), (0.3f, C(26, 30, 107)), (0.4f, C(77, 89, 178)), (0.6f, C(38, 128, 235)), (1f, C(31, 140, 245)));
     public Gradient skyHorizon = G((0f, C(54, 43, 173)), (0.3f, C(115, 77, 166)), (0.4f, C(255, 158, 133)), (0.6f, C(140, 217, 255)), (1f, C(110, 230, 255)));
@@ -57,6 +59,10 @@ public class DayNightManager : MonoBehaviour
     public bool IsDay => TimeOfDay >= 0.25f && TimeOfDay < 0.75f;
     public int DayIndex { get; private set; }
     public bool HasTime { get; private set; }
+    public float NightProgress => IsDay ? 0f : Mathf.Repeat(TimeOfDay - 0.75f, 1f) / 0.5f;
+    public float PhaseSecondsLeft => IsDay
+        ? (0.75f - TimeOfDay) / 0.5f * dayDuration
+        : (1f - NightProgress) * nightDuration;
 
     Material skyInstance, cloudInstance, sunInstance, moonInstance, starInstance;
     double roomStartTime = double.NaN;
@@ -185,6 +191,9 @@ public class DayNightManager : MonoBehaviour
         RenderSettings.ambientSkyColor = ambientSky.Evaluate(k);
         RenderSettings.ambientEquatorColor = ambientEquator.Evaluate(k);
         RenderSettings.ambientGroundColor = ambientGround.Evaluate(k);
+        RenderSettings.fog = true;
+        RenderSettings.fogMode = FogMode.ExponentialSquared;
+        RenderSettings.fogDensity = fogDensity;
         RenderSettings.fogColor = horizon;
 
         if (sunLight != null)

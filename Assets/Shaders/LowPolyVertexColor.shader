@@ -30,12 +30,18 @@ Shader "Survivor/LowPolyVertexColor"
             float _WindFrequency;
         CBUFFER_END
 
+        float4 _SurvivorWind;
+
         float3 ApplyWind(float3 positionWS, float weight)
         {
             float w = weight * weight * _WindStrength;
             float phase = _Time.y * _WindSpeed + dot(positionWS.xz, float2(_WindFrequency, _WindFrequency * 0.73));
-            float2 offset = float2(sin(phase), sin(phase * 0.83 + 1.7) * 0.6);
+            float gust = _SurvivorWind.w;
+            phase += _SurvivorWind.z * 1.3;
+            float2 offset = float2(sin(phase), sin(phase * 0.83 + 1.7) * 0.6) * (0.7 + gust * 0.9);
+            offset += _SurvivorWind.xy * (1.1 + 0.7 * sin(_SurvivorWind.z * 0.9 - dot(positionWS.xz, _SurvivorWind.xy) * 0.16));
             positionWS.xz += offset * w;
+            positionWS.y -= dot(offset, offset) * w * 0.12;
             return positionWS;
         }
         ENDHLSL
@@ -55,6 +61,7 @@ Shader "Survivor/LowPolyVertexColor"
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             #pragma multi_compile_fog
             #pragma multi_compile_instancing
 
@@ -110,8 +117,9 @@ Shader "Survivor/LowPolyVertexColor"
                 half shadow = lerp(1.0h, mainLight.shadowAttenuation, _ShadowStrength);
                 half ndl = saturate(dot(n, mainLight.direction));
 
-                half3 lighting = mainLight.color * (ndl * shadow * mainLight.distanceAttenuation);
-                lighting += SampleSH(n) * _AmbientStrength;
+                AmbientOcclusionFactor occlusion = GetScreenSpaceAmbientOcclusion(inputData.normalizedScreenSpaceUV);
+                half3 lighting = mainLight.color * (ndl * shadow * mainLight.distanceAttenuation * occlusion.directAmbientOcclusion);
+                lighting += SampleSH(n) * (_AmbientStrength * occlusion.indirectAmbientOcclusion);
 
                 #if defined(_ADDITIONAL_LIGHTS)
                 uint lightCount = GetAdditionalLightsCount();

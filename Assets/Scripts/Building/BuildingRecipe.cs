@@ -28,4 +28,10 @@ public class BuildingRecipe : ScriptableObject
 
     [Tooltip("Lift the ghost above the ground")]
     public float groundOffset = 0f;
+
+    [Header("Durability")]
+    [Tooltip("Damage the finished building can take. 0 = can not be broken")]
+    [Min(0)] public int maxHealth;
+    [Tooltip("What falls out of the broken building")]
+    public RandomDrop[] breakDrops;
 }

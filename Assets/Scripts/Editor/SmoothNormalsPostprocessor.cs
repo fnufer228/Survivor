@@ -5,10 +5,12 @@ using UnityEngine;
 public class SmoothNormalsPostprocessor : AssetPostprocessor
 {
     const string Folder = "Assets/Assets/Models/Camp/";
+    const string LogModel = "Assets/Assets/Models/Props/Log.fbx";
 
     void OnPostprocessModel(GameObject root)
     {
-        if (!assetPath.Replace('\\', '/').StartsWith(Folder)) return;
+        string path = assetPath.Replace('\\', '/');
+        if (!path.StartsWith(Folder) && path != LogModel) return;
 
         var done = new HashSet<Mesh>();
         foreach (MeshFilter filter in root.GetComponentsInChildren<MeshFilter>(true))

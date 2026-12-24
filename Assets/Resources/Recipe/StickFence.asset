@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 233709055a7be0447be582a7d650a449, type: 3}
+  m_Name: StickFence
+  m_EditorClassIdentifier: Assembly-CSharp::BuildingRecipe
+  displayName: Fence
+  description: 
+  picture: {fileID: 21300000, guid: ce93d337b737f6a499e75593ba54940c, type: 3}
+  costs:
+  - resource: {fileID: 11400000, guid: badf1f0bac8223349bb642e08baa9707, type: 2}
+    amount: 8
+  buildingPrefab: {fileID: 5384479542544105552, guid: b7c00d27bd1454a4e8ae94c4a94482ff, type: 3}
+  ghostPrefab: {fileID: 763953448081543716, guid: 0d5c5f55585b6204c94bf85f0b73457e, type: 3}
+  rotationStep: 15
+  groundOffset: 0
+  maxHealth: 70
+  breakDrops:
+  - item: {fileID: 11400000, guid: 1c9b98f84a83b0b42b1ce6b846cf7d69, type: 2}
+    min: 1
+    max: 3

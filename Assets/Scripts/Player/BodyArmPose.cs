@@ -13,6 +13,8 @@ public class BodyArmPose : MonoBehaviour
     [SerializeField] [Range(0f, 1f)] private float pitchFollow = 0.6f;
     [SerializeField] private float maxPitch = 50f;
 
+    public float Weight { get; set; } = 1f;
+
     public void Setup(Transform[] poseBones, Quaternion[] poseRotations, Transform pitch, Transform body, Transform[] followBones)
     {
         bones = poseBones;
@@ -29,13 +31,15 @@ public class BodyArmPose : MonoBehaviour
 
     public void Apply()
     {
+        if (Weight <= 0f) return;
+
         int count = Mathf.Min(bones.Length, rotations.Length);
         for (int i = 0; i < count; i++)
-            if (bones[i] != null) bones[i].localRotation = rotations[i];
+            if (bones[i] != null) bones[i].localRotation = Quaternion.Slerp(bones[i].localRotation, rotations[i], Weight);
 
         if (pitchSource == null || bodyRoot == null || pitchBones == null || pitchFollow <= 0f) return;
 
-        float pitch = Mathf.Clamp(Mathf.DeltaAngle(0f, pitchSource.localEulerAngles.x), -maxPitch, maxPitch) * pitchFollow;
+        float pitch = Mathf.Clamp(Mathf.DeltaAngle(0f, pitchSource.localEulerAngles.x), -maxPitch, maxPitch) * pitchFollow * Weight;
         if (Mathf.Approximately(pitch, 0f)) return;
 
         Quaternion tilt = Quaternion.AngleAxis(pitch, bodyRoot.right);

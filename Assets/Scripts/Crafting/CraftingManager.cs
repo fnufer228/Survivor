@@ -1,77 +1,67 @@
-
 using System.Collections.Generic;
 using UnityEngine;
 
 public class CraftingManager : MonoBehaviour
 {
     public static CraftingManager Instance { get; private set; }
-    
+
     [SerializeField] private ItemPlacement itemPlacement;
     [SerializeField] private List<CraftingRecipe> recipes = new List<CraftingRecipe>();
-    
+
+    public ItemPlacement Placement => itemPlacement;
+
     private void Awake()
     {
         Instance = this;
     }
-    public void CheckCraft()
+
+    public void GetOptions(List<CraftingRecipe> ready, List<CraftingRecipe> missing)
     {
-        if (itemPlacement == null || InventoryManager.Instance == null)
-            return;
+        ready.Clear();
+        missing.Clear();
+        if (itemPlacement == null) return;
 
         foreach (CraftingRecipe recipe in recipes)
         {
-            if (recipe == null || recipe.result == null || recipe.resultAmount <= 0)
-                continue;
-
-            if (!MatchesRecipe(recipe))
-                continue;
-
-            InventoryManager.Instance.AddItem(recipe.result, recipe.resultAmount);
-            itemPlacement.ConsumePlacedItems();
-
-            Debug.Log("Крафт успешен: " + recipe.result.displayName);
-            return;
+            if (recipe == null || recipe.result == null || recipe.resultAmount <= 0 || recipe.ingredients.Count == 0) continue;
+            if (CanCraft(recipe)) ready.Add(recipe);
+            else if (UsesPlaced(recipe)) missing.Add(recipe);
         }
     }
 
-    private bool MatchesRecipe(CraftingRecipe recipe)
+    public bool CanCraft(CraftingRecipe recipe)
     {
-        IReadOnlyList<ResourceType> placedItems = itemPlacement.PlacedItems;
-
-        Dictionary<ResourceType, int> placedCounts = new Dictionary<ResourceType, int>();
-        Dictionary<ResourceType, int> requiredCounts = new Dictionary<ResourceType, int>();
-
-        foreach (ResourceType item in placedItems)
-        {
-            if (item == null)
-                return false;
-
-            if (!placedCounts.ContainsKey(item))
-                placedCounts[item] = 0;
-
-            placedCounts[item]++;
-        }
+        if (recipe == null || recipe.ingredients.Count == 0) return false;
 
         foreach (CraftingRecipe.Ingredient ingredient in recipe.ingredients)
-        {
-            if (ingredient.item == null || ingredient.amount <= 0)
-                return false;
+            if (ingredient.item == null || ingredient.amount <= 0 || PlacedAmount(ingredient.item) < ingredient.amount) return false;
+        return true;
+    }
 
-            if (!requiredCounts.ContainsKey(ingredient.item))
-                requiredCounts[ingredient.item] = 0;
+    private bool UsesPlaced(CraftingRecipe recipe)
+    {
+        foreach (CraftingRecipe.Ingredient ingredient in recipe.ingredients)
+            if (ingredient.item != null && PlacedAmount(ingredient.item) > 0) return true;
+        return false;
+    }
 
-            requiredCounts[ingredient.item] += ingredient.amount;
-        }
+    public int PlacedAmount(ResourceType item)
+    {
+        int amount = 0;
+        if (itemPlacement == null) return amount;
 
-        if (placedCounts.Count != requiredCounts.Count)
-            return false;
+        foreach (ResourceType placed in itemPlacement.PlacedItems)
+            if (placed == item) amount++;
+        return amount;
+    }
 
-        foreach (KeyValuePair<ResourceType, int> required in requiredCounts)
-        {
-            if (!placedCounts.TryGetValue(required.Key, out int amount) || amount != required.Value)
-                return false;
-        }
+    public bool Craft(CraftingRecipe recipe)
+    {
+        if (!CanCraft(recipe) || InventoryManager.Instance == null) return false;
+        if (!InventoryManager.Instance.AddItem(recipe.result, recipe.resultAmount)) return false;
 
-        return requiredCounts.Count > 0;
+        foreach (CraftingRecipe.Ingredient ingredient in recipe.ingredients)
+            itemPlacement.Consume(ingredient.item, ingredient.amount);
+        return true;
     }
 }

@@ -8,6 +8,7 @@ public class BuildPlacer : MonoBehaviourPun
     public static bool BlocksMouse => IsPlacing || RecipeBookUI.IsOpen || Time.frameCount == mouseUsedFrame;
     static int mouseUsedFrame = -1;
     public Camera Camera => cam;
+    public static void UseMouse() => mouseUsedFrame = Time.frameCount;
 
     [SerializeField] Camera cam;
     [SerializeField] float maxDistance = 8f;
@@ -95,7 +96,7 @@ public class BuildPlacer : MonoBehaviourPun
 
     void Update()
     {
-        if (!photonView.IsMine || RecipeBookUI.IsOpen) return;
+        if (!photonView.IsMine || RecipeBookUI.IsOpen || PauseMenu.IsOpen) return;
 
         if (ghost == null)
         {

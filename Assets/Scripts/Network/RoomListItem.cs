@@ -20,8 +20,11 @@ public class RoomListItem : MonoBehaviour
     public void Setup(RoomInfo room)
     {
         roomName.text = room.Name;
-        privateMod.text = room.IsOpen.ToString();
-        players.text = room.PlayerCount.ToString();
+        bool full = room.MaxPlayers > 0 && room.PlayerCount >= room.MaxPlayers;
+        button.interactable = room.IsOpen && !full;
+        privateMod.text = !room.IsOpen ? "Closed" : full ? "Full" :
+            NetworkMenuManager.IsLocked(room) ? "Private" : "Public";
+        players.text = room.MaxPlayers > 0 ? $"Players {room.PlayerCount}/{room.MaxPlayers}" : $"Players {room.PlayerCount}";
         _roomName = room.Name;
         _roomInfo = room;
     }

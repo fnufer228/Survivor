@@ -14,12 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ResourceType
   displayName: Rope
   maxStack: 10
+  maxAmount: 0
   prefab: {fileID: 987578065377161201, guid: 24e09ee71421b7f4f936bd8cd3df0d40, type: 3}
+  footRadius: 0.3
   spawnWeight: 0
   maxHealth: 1
+  needsTool: 0
   respawnSeconds: 300
   harvestMode: 1
   drop:
     item: {fileID: 0}
+    min: 1
+    max: 1
   extraDrops: []
   icon: {fileID: 21300000, guid: 63097f235816ffc40b42efcbb3152e2f, type: 3}

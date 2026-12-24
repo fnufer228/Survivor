@@ -13,14 +13,19 @@ public class NetworkHealth : MonoBehaviourPun, IDamageable, IPunObservable
     [Tooltip("Seconds before the object is destroyed after death")]
     [SerializeField] float destroyDelay = 0f;
 
+    const float MaxProjectileDistance = 120f;
+
     public int MaxHealth => maxHealth;
     public int Health { get; private set; }
     public bool IsDead => Health <= 0;
 
     public event System.Action<int> HealthChanged;
     public event System.Action Damaged;
+    public event System.Action Blocked;
     public event System.Action Died;
     public event System.Action Revived;
+
+    public System.Func<int, Vector3, int> HitFilter;
 
     bool diedRaised;
 
@@ -40,6 +45,20 @@ public class NetworkHealth : MonoBehaviourPun, IDamageable, IPunObservable
 
         Player target = photonView.Owner ?? PhotonNetwork.MasterClient;
         photonView.RPC(nameof(RPC_RequestEnemyDamage), target, damage, attacker.ViewID);
+    }
+
+    public void TakeProjectileHit(int damage, Vector3 from)
+    {
+        if (IsDead || !damageableByPlayers) return;
+
+        Player target = photonView.Owner ?? PhotonNetwork.MasterClient;
+        photonView.RPC(nameof(RPC_RequestProjectileDamage), target, damage, from);
+    }
+
+    public void TakeLocalHit(int damage)
+    {
+        if (!photonView.IsMine || IsDead) return;
+        ApplyDamage(damage);
     }
 
     public void ScaleMaxHealth(float multiplier)
@@ -67,7 +86,28 @@ public class NetworkHealth : MonoBehaviourPun, IDamageable, IPunObservable
         if (!photonView.IsMine || IsDead || !damageableByPlayers) return;
         if (!NetworkPlayer.IsNear(info.Sender, transform.position, maxHitDistance)) return;
 
+        if (HitFilter != null)
+        {
+            Transform attacker = PlayerDeath.FindBody(info.Sender);
+            int reduced = attacker != null ? HitFilter(damage, attacker.position) : damage;
+            if (reduced < damage)
+            {
+                ApplyDamage(reduced, true);
+                return;
+            }
+        }
+
         ApplyDamage(damage);
+    }
+
+    [PunRPC]
+    void RPC_RequestProjectileDamage(int damage, Vector3 from, PhotonMessageInfo info)
+    {
+        if (!photonView.IsMine || IsDead || !damageableByPlayers) return;
+        if (!NetworkPlayer.IsNear(info.Sender, transform.position, MaxProjectileDistance)) return;
+
+        int reduced = HitFilter != null ? HitFilter(damage, from) : damage;
+        ApplyDamage(reduced, reduced < damage);
     }
 
     [PunRPC]
@@ -83,10 +123,10 @@ public class NetworkHealth : MonoBehaviourPun, IDamageable, IPunObservable
         ApplyDamage(damage);
     }
 
-    void ApplyDamage(int damage)
+    void ApplyDamage(int damage, bool blocked = false)
     {
         SetHealth(Health - Mathf.Clamp(damage, 1, 1000));
-        photonView.RPC(nameof(RPC_Damaged), RpcTarget.All);
+        photonView.RPC(blocked ? nameof(RPC_Blocked) : nameof(RPC_Damaged), RpcTarget.All);
 
         if (IsDead)
             photonView.RPC(nameof(RPC_Died), RpcTarget.All);
@@ -94,6 +134,9 @@ public class NetworkHealth : MonoBehaviourPun, IDamageable, IPunObservable
 
     [PunRPC]
     void RPC_Damaged() => Damaged?.Invoke();
+
+    [PunRPC]
+    void RPC_Blocked() => Blocked?.Invoke();
 
     [PunRPC]
     void RPC_Died()
@@ -104,7 +147,7 @@ public class NetworkHealth : MonoBehaviourPun, IDamageable, IPunObservable
         SetHealth(0);
         Died?.Invoke();
 
-        if (destroyOnDeath && photonView.IsMine)
+        if (destroyOnDeath)
             StartCoroutine(DestroyAfterDelay());
     }
 
@@ -119,7 +162,7 @@ public class NetworkHealth : MonoBehaviourPun, IDamageable, IPunObservable
     IEnumerator DestroyAfterDelay()
     {
         if (destroyDelay > 0f) yield return new WaitForSeconds(destroyDelay);
-        PhotonNetwork.Destroy(gameObject);
+        if (photonView.IsMine) PhotonNetwork.Destroy(gameObject);
     }
 
     void SetHealth(int value)

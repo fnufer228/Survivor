@@ -13,6 +13,9 @@ public class ItemPlacement : MonoBehaviour
     private readonly List<GameObject> placedObjects = new List<GameObject>();
 
     public IReadOnlyList<ResourceType> PlacedItems => placedItems;
+    public Transform CenterPoint => centerPoint;
+    public Camera InventoryCamera => inventoryCamera;
+    public event System.Action Changed;
 
     private Transform hovered;
 
@@ -23,7 +26,7 @@ public class ItemPlacement : MonoBehaviour
         if (!Input.GetMouseButtonDown(0))
             return;
 
-        if (inventoryCamera == null || InventoryManager.Instance == null)
+        if (inventoryCamera == null || !inventoryCamera.isActiveAndEnabled || InventoryManager.Instance == null || CraftingUI.BlocksPointer)
             return;
 
         Ray ray = inventoryCamera.ScreenPointToRay(Input.mousePosition);
@@ -47,6 +50,7 @@ public class ItemPlacement : MonoBehaviour
 
             placedItems.RemoveAt(placedIndex);
             placedObjects.RemoveAt(placedIndex);
+            Changed?.Invoke();
 
             return;
         }
@@ -75,9 +79,7 @@ public class ItemPlacement : MonoBehaviour
 
         placedItems.Add(resourceType);
         placedObjects.Add(item);
-        
-        if (CraftingManager.Instance != null)
-            CraftingManager.Instance.CheckCraft();
+        Changed?.Invoke();
     }
 
     private void UpdateHover()
@@ -142,6 +144,19 @@ public class ItemPlacement : MonoBehaviour
         item.transform.localRotation = Quaternion.identity;
 
         return true;
+    }
+
+    public void Consume(ResourceType item, int amount)
+    {
+        for (int i = placedItems.Count - 1; i >= 0 && amount > 0; i--)
+        {
+            if (placedItems[i] != item) continue;
+            if (placedObjects[i] != null) Destroy(placedObjects[i]);
+            placedItems.RemoveAt(i);
+            placedObjects.RemoveAt(i);
+            amount--;
+        }
+        Changed?.Invoke();
     }
 
     public void ConsumePlacedItems()
