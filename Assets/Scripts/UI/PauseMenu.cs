@@ -14,7 +14,7 @@ public class PauseMenu : MonoBehaviour
     [SerializeField] CanvasGroup group;
     [SerializeField] TMP_Text day;
     [SerializeField] GameObject dayLine;
-    [SerializeField] string dayFormat = "День {0}";
+    [SerializeField] string dayFormat = "Day {0}";
     [SerializeField] string menuScene = "Menu";
     [SerializeField] float fadeSpeed = 7f;
 

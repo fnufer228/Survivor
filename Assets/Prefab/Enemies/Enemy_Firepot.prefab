@@ -1405,7 +1405,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b53c6a785a3c8e6418c5f56fd60fda6d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAI
-  displayName: "\u041F\u043E\u0434\u0436\u0438\u0433\u0430\u0442\u0435\u043B\u044C"
+  displayName: Firebomber
   isBoss: 0
   canStagger: 1
   detectRange: 20

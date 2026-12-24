@@ -17,12 +17,12 @@ using Hashtable = ExitGames.Client.Photon.Hashtable;
 public class NetworkMenuManager : MonoBehaviourPunCallbacks
 {
     public static NetworkMenuManager Instance { get; private set; }
-    [Header("Налаштування кімнати")]
-    [Tooltip("Скільки гравців треба, щоб почати матч")]
+    [Header("Room settings")]
+    [Tooltip("Players needed to start the match")]
     [SerializeField] private int minPlayersToStart = 2;
-    [Tooltip("Максимум гравців у кімнаті")]
+    [Tooltip("Maximum players in a room")]
     [SerializeField] private int maxPlayers = 4;
-    [Tooltip("Назва ігрової сцени (додай її у Build Settings!)")]
+    [Tooltip("Game scene name. Must be in Build Settings")]
     [SerializeField] private string gameSceneName = "Game";
 
     [Header("UI")]

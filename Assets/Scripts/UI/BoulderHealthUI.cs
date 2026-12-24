@@ -8,8 +8,8 @@ public class BoulderHealthUI : MonoBehaviour
     [SerializeField] GameObject root;
     [SerializeField] Image fill;
     [SerializeField] TMP_Text label;
-    [SerializeField] string aliveText = "Золотой валун";
-    [SerializeField] string deadText = "Золотой валун разрушен";
+    [SerializeField] string aliveText = "Golden Boulder";
+    [SerializeField] string deadText = "Golden Boulder destroyed";
     [SerializeField] float fillSpeed = 2f;
 
     NetworkHealth _health;

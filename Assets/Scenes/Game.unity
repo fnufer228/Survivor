@@ -62669,7 +62669,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u0417\u0432\u0443\u043A\u0438 \u043F\u0440\u0438\u0440\u043E\u0434\u044B"
+  m_text: Nature sounds
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 73eab9abfa346214a9b794d3eb719dde, type: 2}
   m_sharedMaterial: {fileID: 2056430705182575003, guid: 73eab9abfa346214a9b794d3eb719dde, type: 2}
@@ -68291,7 +68291,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C"
+  m_text: Resume
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 73eab9abfa346214a9b794d3eb719dde, type: 2}
   m_sharedMaterial: {fileID: 2056430705182575003, guid: 73eab9abfa346214a9b794d3eb719dde, type: 2}
@@ -68744,8 +68744,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u0427\u0443\u0432\u0441\u0442\u0432\u0438\u0442\u0435\u043B\u044C\u043D\u043E\u0441\u0442\u044C
-    \u043C\u044B\u0448\u0438"
+  m_text: Mouse sensitivity
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 73eab9abfa346214a9b794d3eb719dde, type: 2}
   m_sharedMaterial: {fileID: 2056430705182575003, guid: 73eab9abfa346214a9b794d3eb719dde, type: 2}
@@ -75112,7 +75111,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u041D\u0430\u0441\u0442\u0440\u043E\u0439\u043A\u0438"
+  m_text: Settings
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 73eab9abfa346214a9b794d3eb719dde, type: 2}
   m_sharedMaterial: {fileID: 2056430705182575003, guid: 73eab9abfa346214a9b794d3eb719dde, type: 2}
@@ -84167,7 +84166,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u041D\u0430\u0437\u0430\u0434"
+  m_text: Back
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 73eab9abfa346214a9b794d3eb719dde, type: 2}
   m_sharedMaterial: {fileID: 2056430705182575003, guid: 73eab9abfa346214a9b794d3eb719dde, type: 2}
@@ -85189,7 +85188,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u0414\u0435\u043D\u044C 1"
+  m_text: Day 1
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 73eab9abfa346214a9b794d3eb719dde, type: 2}
   m_sharedMaterial: {fileID: 2100000, guid: 87187742f85483845971d8a073c4f765, type: 2}
@@ -135785,7 +135784,7 @@ MonoBehaviour:
   group: {fileID: 468006251}
   day: {fileID: 1081436217}
   dayLine: {fileID: 1324017743}
-  dayFormat: "\u0414\u0435\u043D\u044C {0}"
+  dayFormat: Day {0}
   menuScene: Menu
   fadeSpeed: 7
   buttons: {fileID: 60599059}
@@ -136748,7 +136747,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u0412\u044B\u0439\u0442\u0438 \u0432 \u043C\u0435\u043D\u044E"
+  m_text: Exit to menu
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 73eab9abfa346214a9b794d3eb719dde, type: 2}
   m_sharedMaterial: {fileID: 2056430705182575003, guid: 73eab9abfa346214a9b794d3eb719dde, type: 2}
@@ -138744,9 +138743,8 @@ MonoBehaviour:
     weight: 1
     maxPerWave: 2
   specialNights:
-  - title: "\u0412\u041E\u0416\u0410\u041A"
-    subtitle: "\u041E\u043D \u043F\u0440\u0438\u0434\u0451\u0442 \u0441 \u043F\u043E\u0441\u043B\u0435\u0434\u043D\u0435\u0439
-      \u0432\u043E\u043B\u043D\u043E\u0439"
+  - title: THE CHIEF
+    subtitle: He comes with the last wave
     color: {r: 1, g: 0.35, b: 0.25, a: 1}
     firstNight: 5
     interval: 5
@@ -138755,9 +138753,8 @@ MonoBehaviour:
     favoredWeight: 1
     boss: {fileID: 4556192934103006409, guid: 9e3ad73ada2098640b2efd33d706ad6d, type: 3}
     extraBossEvery: 10
-  - title: "\u0412\u041E\u041B\u0427\u042C\u042F \u0421\u0422\u0410\u042F"
-    subtitle: "\u0411\u044B\u0441\u0442\u0440\u044B\u0435 \u0432\u0440\u0430\u0433\u0438
-      \u0431\u0435\u0433\u0443\u0442 \u043F\u0440\u044F\u043C\u043E \u043A \u0432\u0430\u043C"
+  - title: WOLF PACK
+    subtitle: Fast enemies run straight at you
     color: {r: 0.65, g: 0.78, b: 0.95, a: 1}
     firstNight: 3
     interval: 5
@@ -138766,9 +138763,8 @@ MonoBehaviour:
     favoredWeight: 5
     boss: {fileID: 0}
     extraBossEvery: 10
-  - title: "\u0414\u041E\u0416\u0414\u042C \u0421\u0422\u0420\u0415\u041B"
-    subtitle: "\u041F\u0440\u044F\u0447\u044C\u0442\u0435\u0441\u044C \u043E\u0442
-      \u043B\u0443\u0447\u043D\u0438\u043A\u043E\u0432 \u0437\u0430 \u0434\u0435\u0440\u0435\u0432\u044C\u044F\u043C\u0438"
+  - title: RAIN OF ARROWS
+    subtitle: Hide from archers behind the trees
     color: {r: 0.62, g: 0.88, b: 0.42, a: 1}
     firstNight: 7
     interval: 10
@@ -138777,8 +138773,8 @@ MonoBehaviour:
     favoredWeight: 5
     boss: {fileID: 0}
     extraBossEvery: 10
-  - title: "\u041D\u041E\u0427\u042C \u041E\u0413\u041D\u042F"
-    subtitle: "\u041D\u0435 \u0441\u0442\u043E\u0439\u0442\u0435 \u043D\u0430 \u043C\u0435\u0441\u0442\u0435"
+  - title: NIGHT OF FIRE
+    subtitle: Keep moving
     color: {r: 1, g: 0.55, b: 0.18, a: 1}
     firstNight: 12
     interval: 10
@@ -167922,7 +167918,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u0413\u0440\u043E\u043C\u043A\u043E\u0441\u0442\u044C"
+  m_text: Volume
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 73eab9abfa346214a9b794d3eb719dde, type: 2}
   m_sharedMaterial: {fileID: 2056430705182575003, guid: 73eab9abfa346214a9b794d3eb719dde, type: 2}

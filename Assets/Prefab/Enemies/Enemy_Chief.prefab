@@ -1487,7 +1487,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b53c6a785a3c8e6418c5f56fd60fda6d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyAI
-  displayName: "\u0412\u043E\u0436\u0430\u043A"
+  displayName: Chief
   isBoss: 1
   canStagger: 0
   detectRange: 28
